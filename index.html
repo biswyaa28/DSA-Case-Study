@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Humanitarian Aid Distribution System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0f1923;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1a2a3a 0%, #0d1b2a 100%);
+      border-bottom: 3px solid #FFA726;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .header h1 span {
+      color: #FFA726;
+    }
+
+    .badge {
+      background: #EF5350;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .tab-bar {
+      background: #1a2a3a;
+      display: flex;
+      overflow-x: auto;
+      border-bottom: 1px solid #2a3a4a;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: #8a9aa8;
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: #e0e0e0;
+    }
+
+    .tab-btn.active {
+      color: #e0e0e0;
+      border-bottom-color: #FFA726;
+    }
+
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .card {
+      background: #1a2a3a;
+      border: 1px solid #2a3a4a;
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:hover {
+      opacity: 0.85;
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: #FFA726;
+      color: #1a1a1a;
+    }
+
+    .btn-danger {
+      background: #EF5350;
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: #66BB6A;
+      color: #ffffff;
+    }
+
+    input, select, textarea {
+      background: #0f1923;
+      border: 1px solid #2a3a4a;
+      color: #e0e0e0;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #FFA726;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .stat-card {
+      background: #1a2a3a;
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid #2a3a4a;
+      text-align: center;
+    }
+    .stat-card .value { font-size: 28px; font-weight: 700; color: #FFA726; }
+    .stat-card .label { font-size: 12px; color: #8a9aa8; margin-top: 4px; }
+
+    .queue-visual {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      align-items: stretch;
+      overflow-x: auto;
+      padding: 8px 0;
+    }
+
+    .queue-item {
+      background: #2a4a6a;
+      border-left: 4px solid #FFA726;
+      border-radius: 6px;
+      padding: 12px 16px;
+      min-width: 140px;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .arr-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      background: #1a2a3a;
+      border: 2px solid #2a3a4a;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 16px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .bar-chart {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 16px;
+      min-height: 220px;
+      padding: 16px 0;
+    }
+
+    .bar-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar {
+      width: 40px;
+      background: linear-gradient(to top, #FFA726, #FFB74D);
+      border-radius: 4px 4px 0 0;
+      transition: height 0.3s;
+      min-height: 4px;
+    }
+
+    .bar-label {
+      text-align: center;
+      font-size: 11px;
+      color: #8a9aa8;
+      margin-top: 4px;
+    }
+
+    .info-panel {
+      background: #0a1520;
+      border: 1px solid #2a3a4a;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .stepper {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #2a3a4a;
+      color: #8a9aa8;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .step.active {
+      background: #FFA726;
+      color: #1a1a1a;
+    }
+
+    .step.completed {
+      background: #66BB6A;
+      color: #ffffff;
+    }
+
+    canvas {
+      background: #0a1520;
+      border: 1px solid #2a3a4a;
+      border-radius: 8px;
+    }
+
+    @keyframes foundPulse {
+      0% { box-shadow: 0 0 0 0 rgba(102, 187, 106, 0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(102, 187, 106, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(102, 187, 106, 0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .qi-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .qi-sub { font-size: 12px; color: #a0b0c0; }
+    .highlight { color: #FFA726; font-weight: 600; }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      color: #8a9aa8;
+    }
+
+    .text-muted { color: #8a9aa8; font-size: 13px; }
+    .mb-12 { margin-bottom: 12px; }
+    .mt-12 { margin-top: 12px; }
+    .flex { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+    .arr-cell.low, .arr-cell.high { opacity: 0.5; }
+    .arr-cell.mid {
+      background: #FFA726;
+      color: #1a2a3a;
+      transform: scale(1.1);
+      box-shadow: 0 0 12px rgba(255,167,38,0.6);
+    }
+
+    @media (max-width: 768px) {
+      .header h1 { font-size: 16px; }
+      .tab-btn { padding: 10px 12px; font-size: 12px; }
+      .main { padding: 12px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .bar { width: 36px; }
+      .arr-cell { min-width: 40px; font-size: 10px; }
+      .form-row { flex-direction: column; }
+      canvas { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🚀 <span>Global Humanitarian</span> Aid Distribution System</h1>
+    <div class="badge">🔴 LIVE</div>
+  </div>
+  <div class="tab-bar" id="tabBar"></div>
+  <div class="main" id="mainContent"></div>
+
+  <script>
+    // === SAMPLE DATA ===
+    const SAMPLE_REGIONS = [
+      { name: 'Coastal City', severity: 92, population: 450000, damage: 'Extreme' },
+      { name: 'River Valley', severity: 88, population: 280000, damage: 'Severe' },
+      { name: 'Mountain Town', severity: 76, population: 120000, damage: 'High' },
+      { name: 'Delta Region', severity: 71, population: 195000, damage: 'High' },
+      { name: 'Northern Plains', severity: 63, population: 310000, damage: 'Moderate' },
+      { name: 'East County', severity: 55, population: 88000, damage: 'Moderate' },
+      { name: 'West Hills', severity: 42, population: 65000, damage: 'Low' },
+      { name: 'South Basin', severity: 34, population: 42000, damage: 'Low' },
+    ];
+
+    const INVENTORY_ITEMS = [
+      { name: 'Antibiotics', qty: 1200, warehouse: 'Central Hub' },
+      { name: 'Bandages', qty: 5000, warehouse: 'East Depot' },
+      { name: 'Blankets', qty: 3000, warehouse: 'Central Hub' },
+      { name: 'First Aid Kits', qty: 800, warehouse: 'West Depot' },
+      { name: 'Food Packages', qty: 10000, warehouse: 'Central Hub' },
+      { name: 'Generators', qty: 150, warehouse: 'East Depot' },
+      { name: 'Tents', qty: 2000, warehouse: 'West Depot' },
+      { name: 'Water Bottles', qty: 50000, warehouse: 'Central Hub' },
+      { name: 'Water Purifiers', qty: 400, warehouse: 'East Depot' },
+      { name: 'Medical Gloves', qty: 8000, warehouse: 'West Depot' },
+      { name: 'Respirators', qty: 2500, warehouse: 'Central Hub' },
+      { name: 'Splints', qty: 600, warehouse: 'East Depot' },
+      { name: 'Blankets (Thermal)', qty: 1500, warehouse: 'West Depot' },
+      { name: 'Cholera Kits', qty: 300, warehouse: 'Central Hub' },
+      { name: 'Defibrillators', qty: 50, warehouse: 'East Depot' },
+    ];
+
+    const SAMPLE_REQUESTS = [
+      { id: 'REQ-001', district: 'Coastal City', type: 'Food', timestamp: '08:12 AM' },
+      { id: 'REQ-002', district: 'River Valley', type: 'Medicine', timestamp: '08:45 AM' },
+      { id: 'REQ-003', district: 'Mountain Town', type: 'Water', timestamp: '09:03 AM' },
+      { id: 'REQ-004', district: 'Delta Region', type: 'Shelter', timestamp: '09:30 AM' },
+      { id: 'REQ-005', district: 'Northern Plains', type: 'Rescue Equipment', timestamp: '10:15 AM' },
+    ];
+
+    // === DSA: QUEUE (FIFO) ===
+    class RequestQueue {
+      constructor() {
+        this.items = [];
+      }
+      enqueue(item) { this.items.push(item); }
+      dequeue() { return this.items.shift(); }
+      peek() { return this.items[0]; }
+      isEmpty() { return this.items.length === 0; }
+      size() { return this.items.length; }
+      getAll() { return [...this.items]; }
+    }
+
+    // === DSA: MERGE SORT ===
+    function mergeSort(arr, key, state = { steps: [] }) {
+      if (arr.length <= 1) return arr;
+      const mid = Math.floor(arr.length / 2);
+      const left = mergeSort(arr.slice(0, mid), key, state);
+      const right = mergeSort(arr.slice(mid), key, state);
+      const merged = merge(left, right, key);
+      state.steps.push([...merged]);
+      return merged;
+    }
+
+    function merge(left, right, key) {
+      const result = [];
+      let i = 0, j = 0;
+      while (i < left.length && j < right.length) {
+        if (left[i][key] >= right[j][key]) { result.push(left[i]); i++; }
+        else { result.push(right[j]); j++; }
+      }
+      return result.concat(left.slice(i)).concat(right.slice(j));
+    }
+
+    // === DSA: BINARY SEARCH ===
+    function binarySearchSteps(arr, target, key) {
+      const steps = [];
+      let low = 0, high = arr.length - 1;
+      while (low <= high) {
+        const mid = Math.floor((low + high) / 2);
+        const val = arr[mid][key].toLowerCase();
+        const tgt = target.toLowerCase();
+        steps.push({ low, mid, high, found: val === tgt });
+        if (val === tgt) return steps;
+        if (val < tgt) low = mid + 1;
+        else high = mid - 1;
+      }
+      steps.push({ low: -1, mid: -1, high: -1, found: false });
+      return steps;
+    }
+
+    // === DSA: GRAPH + DIJKSTRA ===
+    class Graph {
+      constructor() {
+        this.nodes = [];
+        this.edges = {};
+      }
+      addNode(name, x, y, label) {
+        this.nodes.push({ name, x, y, label: label || name });
+        if (!this.edges[name]) this.edges[name] = [];
+      }
+      addEdge(from, to, weight) {
+        this.edges[from].push({ to, weight });
+        this.edges[to].push({ from, weight });
+      }
+      dijkstra(start) {
+        const dist = {};
+        const prev = {};
+        const visited = {};
+        const order = [];
+        this.nodes.forEach(n => { dist[n.name] = Infinity; prev[n.name] = null; });
+        dist[start] = 0;
+        const pq = [{ node: start, dist: 0 }];
+
+        while (pq.length > 0) {
+          pq.sort((a, b) => a.dist - b.dist);
+          const { node } = pq.shift();
+          if (visited[node]) continue;
+          visited[node] = true;
+          order.push(node);
+
+          this.edges[node].forEach(edge => {
+            const alt = dist[node] + edge.weight;
+            if (alt < dist[edge.to]) {
+              dist[edge.to] = alt;
+              prev[edge.to] = node;
+              pq.push({ node: edge.to, dist: alt });
+            }
+          });
+        }
+        return { dist, prev, order };
+      }
+    }
+
+    function buildReliefGraph() {
+      const g = new Graph();
+      g.addNode('Central Hub', 400, 50, '\u{1F3ED} Central Hub');
+      g.addNode('East Depot', 650, 120, '\u{1F3ED} East Depot');
+      g.addNode('West Depot', 150, 120, '\u{1F3ED} West Depot');
+      g.addNode('Coastal City', 350, 260, '\u{1F3D9}\uFE0F Coastal City');
+      g.addNode('River Valley', 550, 220, '\u{1F3D9}\uFE0F River Valley');
+      g.addNode('Mountain Town', 200, 280, '\u{1F3D9}\uFE0F Mountain Town');
+      g.addNode('Delta Region', 450, 330, '\u{1F3D9}\uFE0F Delta Region');
+      g.addNode('Northern Plains', 600, 340, '\u{1F3D9}\uFE0F N. Plains');
+
+      g.addEdge('Central Hub', 'East Depot', 4);
+      g.addEdge('Central Hub', 'West Depot', 3);
+      g.addEdge('Central Hub', 'Coastal City', 5);
+      g.addEdge('Central Hub', 'River Valley', 6);
+      g.addEdge('Central Hub', 'Mountain Town', 7);
+      g.addEdge('East Depot', 'River Valley', 3);
+      g.addEdge('East Depot', 'Northern Plains', 5);
+      g.addEdge('West Depot', 'Mountain Town', 4);
+      g.addEdge('Coastal City', 'Delta Region', 4);
+      g.addEdge('River Valley', 'Delta Region', 3);
+      g.addEdge('River Valley', 'Northern Plains', 4);
+      g.addEdge('Mountain Town', 'Delta Region', 6);
+      g.addEdge('Delta Region', 'Northern Plains', 5);
+      return g;
+    }
+
+    // === DSA: BFS ===
+    function bfs(graph, start) {
+      const visited = new Set();
+      const queue = [start];
+      const order = [];
+
+      while (queue.length > 0) {
+        const node = queue.shift();
+        if (visited.has(node)) continue;
+        visited.add(node);
+        order.push(node);
+        graph.edges[node].forEach(edge => {
+          if (!visited.has(edge.to)) queue.push(edge.to);
+        });
+      }
+      return { visited, order, unreachable: graph.nodes.filter(n => !visited.has(n.name)).map(n => n.name) };
+    }
+
+    function buildAccessGraph() {
+      const g = new Graph();
+      g.addNode('Central Hub', 400, 50, '\u{1F3ED} Central Hub');
+      g.addNode('East Depot', 650, 120, '\u{1F3ED} East Depot');
+      g.addNode('West Depot', 150, 120, '\u{1F3ED} West Depot');
+      g.addNode('Coastal City', 350, 260, '\u{1F3D9}\uFE0F Coastal City');
+      g.addNode('River Valley', 550, 220, '\u{1F3D9}\uFE0F River Valley');
+      g.addNode('Mountain Town', 200, 280, '\u{1F3D9}\uFE0F Mountain Town');
+      g.addNode('Delta Region', 450, 330, '\u{1F3D9}\uFE0F Delta Region');
+      g.addNode('Northern Plains', 600, 340, '\u{1F3D9}\uFE0F N. Plains');
+      g.addNode('Remote Island', 120, 380, '\u{1F3DD}\uFE0F Remote Island');
+      g.addNode('Highland Pass', 700, 50, '\u{26F0}\uFE0F Highland Pass');
+
+      g.addEdge('Central Hub', 'East Depot', 4);
+      g.addEdge('Central Hub', 'West Depot', 3);
+      g.addEdge('Central Hub', 'Coastal City', 5);
+      g.addEdge('Central Hub', 'River Valley', 6);
+      g.addEdge('Central Hub', 'Mountain Town', 7);
+      g.addEdge('East Depot', 'River Valley', 3);
+      g.addEdge('East Depot', 'Northern Plains', 5);
+      g.addEdge('West Depot', 'Mountain Town', 4);
+      g.addEdge('Coastal City', 'Delta Region', 4);
+      g.addEdge('River Valley', 'Delta Region', 3);
+      g.addEdge('River Valley', 'Northern Plains', 4);
+      g.addEdge('Mountain Town', 'Delta Region', 6);
+      g.addEdge('Delta Region', 'Northern Plains', 5);
+      // Remote Island and Highland Pass have no connections — they are isolated
+      return g;
+    }
+
+    const TABS = [
+      { id: 'dashboard', label: '📊 Dashboard' },
+      { id: 'queue', label: '📋 Request Queue' },
+      { id: 'severity', label: '🔢 Severity Ranking' },
+      { id: 'inventory', label: '🔍 Inventory Search' },
+      { id: 'route', label: '🗺️ Route Planning' },
+      { id: 'access', label: '🌐 Accessibility' },
+    ];
+
+    let activeTab = 'dashboard';
+
+    function renderTabBar() {
+      const container = document.getElementById('tabBar');
+      container.innerHTML = '';
+      TABS.forEach(tab => {
+        const btn = document.createElement('button');
+        btn.className = 'tab-btn' + (tab.id === activeTab ? ' active' : '');
+        btn.textContent = tab.label;
+        btn.dataset.tab = tab.id;
+        btn.addEventListener('click', () => switchTab(tab.id));
+        container.appendChild(btn);
+      });
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      renderContent();
+    }
+
+    function renderContent() {
+      const container = document.getElementById('mainContent');
+      container.innerHTML = '';
+
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'tab-content active';
+
+      switch (activeTab) {
+        case 'dashboard':
+          contentDiv.innerHTML = renderDashboard();
+          break;
+        case 'queue':
+          contentDiv.innerHTML = renderQueue();
+          break;
+        case 'severity':
+          contentDiv.innerHTML = renderSeverity();
+          break;
+        case 'inventory':
+          contentDiv.innerHTML = renderInventory();
+          break;
+        case 'route':
+          contentDiv.innerHTML = renderRoute();
+          break;
+        case 'access':
+          contentDiv.innerHTML = renderAccess();
+          break;
+      }
+
+      container.appendChild(contentDiv);
+    }
+
+    function renderDashboard() {
+      const totalSeverity = SAMPLE_REGIONS.reduce((s, r) => s + r.severity, 0);
+      const avgSeverity = Math.round(totalSeverity / SAMPLE_REGIONS.length);
+      const criticalRegions = SAMPLE_REGIONS.filter(r => r.severity >= 70).length;
+      const totalSupplies = INVENTORY_ITEMS.reduce((s, i) => s + i.qty, 0);
+      const activeRequests = SAMPLE_REQUESTS.length;
+
+      return `
+        <div class="stats-grid mb-12">
+          <div class="stat-card">
+            <div class="value">${SAMPLE_REGIONS.length}</div>
+            <div class="label">Affected Regions</div>
+          </div>
+          <div class="stat-card">
+            <div class="value">${criticalRegions}</div>
+            <div class="label">Critical Regions</div>
+          </div>
+          <div class="stat-card">
+            <div class="value">${avgSeverity}</div>
+            <div class="label">Avg Severity Score</div>
+          </div>
+          <div class="stat-card">
+            <div class="value">${totalSupplies.toLocaleString()}</div>
+            <div class="label">Total Supplies</div>
+          </div>
+          <div class="stat-card">
+            <div class="value">${activeRequests}</div>
+            <div class="label">Active Requests</div>
+          </div>
+          <div class="stat-card">
+            <div class="value">3</div>
+            <div class="label">Warehouses</div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>🚨 Critical Regions</h2>
+          ${SAMPLE_REGIONS.filter(r => r.severity >= 70).map(r => `
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #2a3a4a">
+              <span style="font-weight:600">${r.name}</span>
+              <span style="color:#EF5350;font-weight:600">Severity: ${r.severity}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="card">
+          <h2>📋 Recent Requests</h2>
+          ${SAMPLE_REQUESTS.slice(0, 3).map(r => `
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #2a3a4a">
+              <span>${r.id} — ${r.district}</span>
+              <span style="color:#8a9aa8">${r.type} • ${r.timestamp}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function renderQueue() {
+      const queue = new RequestQueue();
+      SAMPLE_REQUESTS.forEach(r => queue.enqueue({...r}));
+      let requestCounter = SAMPLE_REQUESTS.length;
+
+      function renderQueueUI() {
+        const items = queue.getAll();
+        const queueHtml = items.length === 0
+          ? '<span class="text-muted" style="padding:12px">Queue is empty</span>'
+          : items.map(r => `
+              <div class="queue-item">
+                <div class="qi-title">${r.id} — ${r.district}</div>
+                <div class="qi-sub">${r.type} • ${r.timestamp}</div>
+              </div>
+            `).join('');
+
+        mainContent.innerHTML = `
+          <div class="card">
+            <h2>📋 Relief Request Queue</h2>
+            <p class="text-muted mb-12">Emergency requests are processed FIFO (First-In-First-Out) using a Queue data structure.</p>
+            <div class="form-row">
+              <div class="form-group">
+                <label>District</label>
+                <select id="reqDistrict">
+                  ${SAMPLE_REGIONS.map(r => `<option value="${r.name}">${r.name}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Request Type</label>
+                <select id="reqType">
+                  <option>Food</option><option>Water</option><option>Medicine</option>
+                  <option>Shelter</option><option>Rescue Equipment</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="enqueueRequest()">➕ Submit Request</button>
+              <button class="btn btn-danger" onclick="dequeueRequest()">📤 Process Next</button>
+            </div>
+            <div class="queue-visual" id="queueVisual">${queueHtml}</div>
+            <div class="info-panel">
+              Queue <span class="highlight">Front</span> → first to be processed &nbsp;|&nbsp;
+              Size: <span class="highlight" id="queueSize">${queue.size()}</span> &nbsp;|&nbsp;
+              Front: <span class="highlight" id="queueFront">${queue.isEmpty() ? '—' : queue.peek().id}</span>
+            </div>
+          </div>
+        `;
+
+        window.enqueueRequest = () => {
+          requestCounter++;
+          const district = document.getElementById('reqDistrict').value;
+          const type = document.getElementById('reqType').value;
+          const now = new Date();
+          const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          queue.enqueue({ id: `REQ-${String(requestCounter).padStart(3, '0')}`, district, type, timestamp: timeStr });
+          renderQueueUI();
+        };
+
+        window.dequeueRequest = () => {
+          if (queue.isEmpty()) return;
+          queue.dequeue();
+          renderQueueUI();
+        };
+      }
+
+      renderQueueUI();
+    }
+    function renderSeverity() {
+      const regions = SAMPLE_REGIONS.map(r => ({...r}));
+      let sorted = false;
+      let sortSteps = [];
+      let currentStep = 0;
+
+      function renderBars() {
+        const data = sorted && sortSteps.length > 0
+          ? sortSteps[currentStep] || sortSteps[sortSteps.length - 1]
+          : [...regions].sort((a, b) => b.severity - a.severity);
+        const maxSeverity = Math.max(...regions.map(r => r.severity));
+
+        mainContent.innerHTML = `
+          <div class="card">
+            <h2>🔢 Disaster Severity Ranking — Merge Sort</h2>
+            <p class="text-muted mb-12">Regions ranked by severity score using <strong>Merge Sort</strong> (O(n log n)).</p>
+            <div class="flex mb-12">
+              <button class="btn btn-primary" onclick="runMergeSort()">▶ Run Merge Sort</button>
+              <button class="btn btn-success" onclick="resetRegions()">🔄 Reset</button>
+            </div>
+            ${sorted ? `<div class="stepper mb-12">
+              ${Array.from({length: sortSteps.length}, (_, i) =>
+                `<span class="step${i === currentStep ? ' active' : ''}">${i === 0 ? 'Init' : 'M' + i}</span>`
+              ).join('')}
+              <span class="step${currentStep >= sortSteps.length - 1 ? ' active' : ''}">✓</span>
+            </div>` : ''}
+            <div class="bar-chart" id="barChart">
+              ${data.map(r => {
+                const pct = Math.max((r.severity / maxSeverity) * 100, 4);
+                const color = r.severity >= 80 ? '#EF5350' : r.severity >= 60 ? '#FFA726' : r.severity >= 40 ? '#66BB6A' : '#4a6a8a';
+                return `<div class="bar-container">
+                  <div class="bar" style="height:${pct}px;background:${color}"></div>
+                  <div class="bar-label">${r.name.split(' ')[0]}<br><strong>${r.severity}</strong></div>
+                </div>`;
+              }).join('')}
+            </div>
+            <div class="info-panel">
+              ${sorted
+                ? `✔ Sorted! Top priority: <span class="highlight">${sortSteps[sortSteps.length - 1][0].name}</span> (Severity: ${sortSteps[sortSteps.length - 1][0].severity})`
+                : 'Click "Run Merge Sort" to see the algorithm in action.'}
+            </div>
+          </div>
+        `;
+
+        window.runMergeSort = () => {
+          if (sorted) return;
+          const state = { steps: [] };
+          mergeSort(regions, 'severity', state);
+          sortSteps = state.steps;
+          sorted = true;
+          currentStep = sortSteps.length - 1;
+          renderBars();
+        };
+
+        window.resetRegions = () => {
+          sorted = false;
+          sortSteps = [];
+          currentStep = 0;
+          renderBars();
+        };
+      }
+
+      renderBars();
+    }
+    function renderInventory() {
+      const sortedItems = [...INVENTORY_ITEMS].sort((a, b) => a.name.localeCompare(b.name));
+      let searchSteps = [];
+      let stepIndex = 0;
+
+      function renderInventoryUI() {
+        const showArr = searchSteps.length > 0 && stepIndex < searchSteps.length;
+        const s = showArr ? searchSteps[stepIndex] : null;
+
+        const cells = sortedItems.map((item, i) => {
+          let cls = 'arr-cell';
+          if (s) {
+            if (i === s.low) cls += ' low';
+            if (i === s.mid) cls += ' mid';
+            if (i === s.high && i !== s.low) cls += ' high';
+          }
+          return `<div class="${cls}">${item.name}</div>`;
+        }).join('');
+
+        mainContent.innerHTML = `
+          <div class="card">
+            <h2>🔍 Inventory Search — Binary Search</h2>
+            <p class="text-muted mb-12">Locate supplies in sorted inventory using <strong>Binary Search</strong> (O(log n)).</p>
+            <div class="form-row">
+              <div class="form-group" style="flex:1">
+                <label>Search Item</label>
+                <input type="text" id="searchInput" list="itemList" placeholder="e.g. Blankets" onkeydown="if(event.key==='Enter') window.searchItem()">
+                <datalist id="itemList">${sortedItems.map(i => `<option value="${i.name}">`).join('')}</datalist>
+              </div>
+              <button class="btn btn-primary" onclick="window.searchItem()">🔎 Search</button>
+              <button class="btn btn-success" onclick="window.resetSearch()">🔄 Reset</button>
+            </div>
+            <div class="array-visual" id="arrayVisual">${cells}</div>
+            <div class="info-panel" id="searchInfo">
+              ${!searchSteps.length
+                ? 'Type an item name above and click Search. Low (dim), <span class="highlight">Mid (orange)</span>, High (dim).'
+                : s && s.found
+                  ? `✔ Found <span class="highlight">${sortedItems[s.mid].name}</span> at index ${s.mid} (Qty: ${sortedItems[s.mid].qty}, Location: ${sortedItems[s.mid].warehouse}) — ${stepIndex + 1} step(s)`
+                  : s && s.mid === -1
+                    ? `✖ Item not found in ${searchSteps.length} step(s)`
+                    : `Searching... Step ${stepIndex + 1} of ${searchSteps.length}`}
+            </div>
+          </div>
+        `;
+
+        window.searchItem = () => {
+          const query = document.getElementById('searchInput').value.trim();
+          if (!query) return;
+          searchSteps = binarySearchSteps(sortedItems, query, 'name');
+          stepIndex = 0;
+          renderInventoryUI();
+
+          if (searchSteps.length > 1) {
+            const timer = setInterval(() => {
+              stepIndex++;
+              if (stepIndex >= searchSteps.length) { clearInterval(timer); renderInventoryUI(); return; }
+              renderInventoryUI();
+            }, 600);
+          }
+        };
+
+        window.resetSearch = () => {
+          searchSteps = [];
+          stepIndex = 0;
+          renderInventoryUI();
+        };
+      }
+
+      renderInventoryUI();
+    }
+    function renderRoute() {
+      const graph = buildReliefGraph();
+      let selectedStart = null;
+      let selectedEnd = null;
+      let dijkstraResult = null;
+      let dijkstraStep = 0;
+      let animationTimer = null;
+
+      function drawCanvas(visitOrder, pathEdges) {
+        const container = document.getElementById('routeCanvasContainer');
+        container.innerHTML = '';
+        const canvas = document.createElement('canvas');
+        canvas.width = 800;
+        canvas.height = 420;
+        const ctx = canvas.getContext('2d');
+
+        graph.nodes.forEach(n => {
+          graph.edges[n.name].forEach(e => {
+            const from = graph.nodes.find(nd => nd.name === n.name);
+            const to = graph.nodes.find(nd => nd.name === e.to);
+            const isPath = pathEdges && pathEdges.some(p =>
+              (p.from === n.name && p.to === e.to) || (p.from === e.to && p.to === n.name));
+            const isVisited = visitOrder && visitOrder.includes(e.to);
+
+            ctx.beginPath();
+            ctx.moveTo(from.x, from.y);
+            ctx.lineTo(to.x, to.y);
+            ctx.strokeStyle = isPath ? '#66BB6A' : (isVisited ? '#4a6a8a' : '#2a3a4a');
+            ctx.lineWidth = isPath ? 3.5 : 1.5;
+            ctx.stroke();
+
+            const mx = (from.x + to.x) / 2 + 10;
+            const my = (from.y + to.y) / 2 - 8;
+            ctx.fillStyle = '#8a9aa8';
+            ctx.font = '12px sans-serif';
+            ctx.fillText(e.weight + 'h', mx, my);
+          });
+        });
+
+        graph.nodes.forEach(n => {
+          const isStart = n.name === selectedStart;
+          const isEnd = n.name === selectedEnd;
+          const isVisited = visitOrder && visitOrder.includes(n.name);
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 22, 0, Math.PI * 2);
+          ctx.fillStyle = isStart ? '#66BB6A' : (isEnd ? '#FFA726' : (isVisited ? '#2a4a6a' : '#1a2a3a'));
+          ctx.fill();
+          ctx.strokeStyle = (isStart || isEnd) ? '#fff' : '#4a6a8a';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#e0e0e0';
+          ctx.font = '11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(n.label || n.name, n.x, n.y + 4);
+        });
+
+        container.appendChild(canvas);
+        canvas.onclick = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const scaleX = canvas.width / rect.width;
+          const scaleY = canvas.height / rect.height;
+          const mx = (e.clientX - rect.left) * scaleX;
+          const my = (e.clientY - rect.top) * scaleY;
+          const clicked = graph.nodes.find(n => Math.hypot(n.x - mx, n.y - my) < 25);
+          if (!clicked) return;
+
+          if (!selectedStart) {
+            selectedStart = clicked.name;
+            selectedEnd = null;
+            dijkstraResult = null;
+            renderRouteUI();
+          } else if (!selectedEnd) {
+            selectedEnd = clicked.name;
+            dijkstraResult = graph.dijkstra(selectedStart);
+            dijkstraStep = 0;
+            if (animationTimer) clearInterval(animationTimer);
+            animationTimer = setInterval(() => {
+              dijkstraStep++;
+              const order = dijkstraResult.order.slice(0, dijkstraStep);
+              const path = buildPath(dijkstraResult.prev, selectedStart, selectedEnd);
+              const pathEdges = [];
+              for (let i = 0; i < path.length - 1; i++) {
+                pathEdges.push({ from: path[i], to: path[i + 1] });
+              }
+              renderRouteUI(order, pathEdges);
+              if (dijkstraStep >= dijkstraResult.order.length) clearInterval(animationTimer);
+            }, 400);
+          }
+        };
+      }
+
+      function buildPath(prev, start, end) {
+        const path = [];
+        let current = end;
+        while (current) {
+          path.unshift(current);
+          current = prev[current];
+        }
+        if (path[0] !== start) return [];
+        return path;
+      }
+
+      function renderRouteUI(visitOrder, pathEdges) {
+        mainContent.innerHTML = `
+          <div class="card">
+            <h2>\u{1F5FA}\uFE0F Route Planning \u2014 Dijkstra's Algorithm</h2>
+            <p class="text-muted mb-12">Find shortest delivery routes between warehouses and disaster zones using <strong>Dijkstra's Algorithm</strong>.</p>
+            <div id="routeCanvasContainer" style="min-height:420px"></div>
+            <div class="info-panel">
+              ${!selectedStart
+                ? 'Click any <span class="highlight">node</span> to set it as the starting distribution center, then click a destination.'
+                : !selectedEnd
+                  ? 'Start: <span class="highlight">' + selectedStart + '</span> \u2014 Now click a destination node.'
+                  : 'Route: <span class="highlight">' + (visitOrder || []).join(' \u2192 ') + '</span>'}
+              ${dijkstraResult && selectedEnd ? '<br>Distance: <span class="highlight">' + dijkstraResult.dist[selectedEnd] + 'h</span>' : ''}
+            </div>
+            <div class="flex">
+              <button class="btn btn-success" onclick="resetRoute()">\u{1F504} Reset</button>
+            </div>
+          </div>
+        `;
+        window.resetRoute = () => { selectedStart = null; selectedEnd = null; dijkstraResult = null; renderRouteUI(); };
+        drawCanvas(visitOrder, pathEdges);
+      }
+
+      renderRouteUI();
+    }
+    function renderAccess() {
+      const graph = buildAccessGraph();
+      let selectedStart = null;
+      let bfsResult = null;
+      let bfsStep = 0;
+      let animationTimer = null;
+
+      function drawAccessCanvas(visitOrder, unreachable, step) {
+        const container = document.getElementById('accessCanvasContainer');
+        container.innerHTML = '';
+        const canvas = document.createElement('canvas');
+        canvas.width = 800;
+        canvas.height = 420;
+        const ctx = canvas.getContext('2d');
+
+        graph.nodes.forEach(n => {
+          graph.edges[n.name].forEach(e => {
+            const from = graph.nodes.find(nd => nd.name === n.name);
+            const to = graph.nodes.find(nd => nd.name === e.to);
+            const fromVis = visitOrder && visitOrder.includes(n.name);
+            const toVis = visitOrder && visitOrder.includes(e.to);
+
+            ctx.beginPath();
+            ctx.moveTo(from.x, from.y);
+            ctx.lineTo(to.x, to.y);
+            ctx.strokeStyle = (fromVis && toVis) ? '#66BB6A' : '#2a3a4a';
+            ctx.lineWidth = (fromVis && toVis) ? 2.5 : 1;
+            ctx.stroke();
+          });
+        });
+
+        graph.nodes.forEach(n => {
+          const isStart = n.name === selectedStart;
+          const isVisited = visitOrder && visitOrder.includes(n.name);
+          const isUnreach = unreachable && unreachable.includes(n.name);
+          const visIdx = visitOrder ? visitOrder.indexOf(n.name) + 1 : 0;
+          const showIdx = visIdx > 0 && step && n.name !== selectedStart;
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 22, 0, Math.PI * 2);
+          ctx.fillStyle = isStart ? '#66BB6A' : (isUnreach ? '#EF5350' : (isVisited ? '#2a4a6a' : '#1a2a3a'));
+          ctx.fill();
+          ctx.strokeStyle = isStart ? '#fff' : (isUnreach ? '#EF5350' : '#4a6a8a');
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = isUnreach ? '#EF5350' : '#e0e0e0';
+          ctx.font = '11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(n.label || n.name, n.x, n.y + 4);
+
+          if (showIdx && visIdx <= step) {
+            ctx.fillStyle = '#FFA726';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('#' + visIdx, n.x + 24, n.y - 10);
+          }
+        });
+
+        container.appendChild(canvas);
+        canvas.onclick = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const scaleX = canvas.width / rect.width;
+          const scaleY = canvas.height / rect.height;
+          const mx = (e.clientX - rect.left) * scaleX;
+          const my = (e.clientY - rect.top) * scaleY;
+          const clicked = graph.nodes.find(n => Math.hypot(n.x - mx, n.y - my) < 25);
+          if (!clicked) return;
+          selectedStart = clicked.name;
+          bfsResult = null;
+          renderAccessUI();
+        };
+      }
+
+      function renderAccessUI(visitOrder, unreachable, step) {
+        mainContent.innerHTML = `
+          <div class="card">
+            <h2>\u{1F310} Regional Accessibility Analysis \u2014 BFS</h2>
+            <p class="text-muted mb-12">Identify isolated regions using <strong>Breadth-First Search (BFS)</strong>. Click a start node, then run BFS.</p>
+            <div class="flex mb-12">
+              <button class="btn btn-primary" onclick="runBFS()">\u25B6 Run BFS</button>
+              <button class="btn btn-success" onclick="resetAccess()">\u{1F504} Reset</button>
+            </div>
+            <div id="accessCanvasContainer" style="min-height:420px"></div>
+            <div class="info-panel">
+              ${!selectedStart
+                ? 'Click any <span class="highlight">node</span> to set the central distribution center.'
+                : !bfsResult
+                  ? `Start: <span class="highlight">${selectedStart}</span>. Click "Run BFS".`
+                  : `<span class="highlight">Reachable:</span> ${(visitOrder || bfsResult.order).length} regions &nbsp;|&nbsp; <span style="color:#EF5350">Unreachable:</span> ${(unreachable || bfsResult.unreachable).length} regions`}
+              ${bfsResult && bfsResult.unreachable.length > 0
+                ? `<br><span style="color:#EF5350">\u26A0 Isolated: ${bfsResult.unreachable.join(', ')}</span>`
+                : ''}
+              ${bfsResult && bfsResult.unreachable.length === 0
+                ? `<br><span class="highlight">\u2714 All regions accessible!</span>`
+                : ''}
+            </div>
+          </div>
+        `;
+
+        window.runBFS = () => {
+          if (!selectedStart) return;
+          bfsResult = bfs(graph, selectedStart);
+          bfsStep = 0;
+          if (animationTimer) clearInterval(animationTimer);
+          animationTimer = setInterval(() => {
+            bfsStep++;
+            renderAccessUI(bfsResult.order.slice(0, bfsStep), bfsResult.unreachable, bfsStep);
+            if (bfsStep >= bfsResult.order.length) clearInterval(animationTimer);
+          }, 350);
+        };
+
+        window.resetAccess = () => { selectedStart = null; bfsResult = null; renderAccessUI(); };
+        drawAccessCanvas(visitOrder, unreachable, step);
+      }
+
+      renderAccessUI();
+    }
+
+    renderTabBar();
+    renderContent();
+  </script>
+</body>
+</html>

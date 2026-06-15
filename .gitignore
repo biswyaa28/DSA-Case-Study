@@ -1,0 +1,7 @@
+/docs/
+/dsa case study.pdf
+*.exe
+*.out
+.DS_Store
+.DS_Store/
+._*
