@@ -1260,31 +1260,35 @@
           return `<div class="${cls}">${item.name}</div>`;
         }).join('');
 
-        mainContent.innerHTML = `
-          <div class="card">
-            <h2>🔍 Inventory Search — Binary Search</h2>
-            <p class="text-muted mb-12">Locate supplies in sorted inventory using <strong>Binary Search</strong> (O(log n)).</p>
-            <div class="form-row">
+        let statusText;
+        if (!searchSteps.length) {
+          statusText = 'Enter a supply name and click Search to begin.';
+        } else if (s && s.found) {
+          statusText = `Found <span class="highlight">${sortedItems[s.mid].name}</span> at index ${s.mid}`;
+        } else if (s && s.mid === -1) {
+          statusText = `Not found after ${searchSteps.length} step(s)`;
+        } else {
+          statusText = `Searching... step ${stepIndex + 1} of ${searchSteps.length}`;
+        }
+
+        mainContent.innerHTML = renderDemoLayout({
+          title: 'Inventory Search',
+          description: 'Binary Search narrows the sorted list each step so supplies are found in log(n) time.',
+          controlsHtml: `
+            <div class="form-row" style="margin:0">
               <div class="form-group" style="flex:1">
                 <label>Search Item</label>
                 <input type="text" id="searchInput" list="itemList" placeholder="e.g. Blankets" onkeydown="if(event.key==='Enter') window.searchItem()">
                 <datalist id="itemList">${sortedItems.map(i => `<option value="${i.name}">`).join('')}</datalist>
               </div>
-              <button class="btn btn-primary" onclick="window.searchItem()">🔎 Search</button>
-              <button class="btn btn-success" onclick="window.resetSearch()">🔄 Reset</button>
+              <button class="btn btn-primary" onclick="window.searchItem()">Search</button>
+              <button class="btn btn-success" onclick="window.resetSearch()">Reset</button>
             </div>
-            <div class="array-visual" id="arrayVisual">${cells}</div>
-            <div class="info-panel" id="searchInfo">
-              ${!searchSteps.length
-                ? 'Type an item name above and click Search. Low (dim), <span class="highlight">Mid (orange)</span>, High (dim).'
-                : s && s.found
-                  ? `✔ Found <span class="highlight">${sortedItems[s.mid].name}</span> at index ${s.mid} (Qty: ${sortedItems[s.mid].qty}, Location: ${sortedItems[s.mid].warehouse}) — ${stepIndex + 1} step(s)`
-                  : s && s.mid === -1
-                    ? `✖ Item not found in ${searchSteps.length} step(s)`
-                    : `Searching... Step ${stepIndex + 1} of ${searchSteps.length}`}
-            </div>
-          </div>
-        `;
+          `,
+          visualHtml: `<div class="array-visual" id="arrayVisual">${cells}</div>`,
+          statusHtml: statusText,
+          infoKey: 'inventory',
+        });
 
         window.searchItem = () => {
           const query = document.getElementById('searchInput').value.trim();
@@ -1416,24 +1420,27 @@
       }
 
       function renderRouteUI(visitOrder, pathEdges) {
-        mainContent.innerHTML = `
-          <div class="card">
-            <h2>\u{1F5FA}\uFE0F Route Planning \u2014 Dijkstra's Algorithm</h2>
-            <p class="text-muted mb-12">Find shortest delivery routes between warehouses and disaster zones using <strong>Dijkstra's Algorithm</strong>.</p>
-            <div id="routeCanvasContainer" style="min-height:420px"></div>
-            <div class="info-panel">
-              ${!selectedStart
-                ? 'Click any <span class="highlight">node</span> to set it as the starting distribution center, then click a destination.'
-                : !selectedEnd
-                  ? 'Start: <span class="highlight">' + selectedStart + '</span> \u2014 Now click a destination node.'
-                  : 'Route: <span class="highlight">' + (visitOrder || []).join(' \u2192 ') + '</span>'}
-              ${dijkstraResult && selectedEnd ? '<br>Distance: <span class="highlight">' + dijkstraResult.dist[selectedEnd] + 'h</span>' : ''}
-            </div>
-            <div class="flex">
-              <button class="btn btn-success" onclick="resetRoute()">\u{1F504} Reset</button>
-            </div>
-          </div>
-        `;
+        let routeStatus;
+        if (!selectedStart) {
+          routeStatus = 'Click any <span class="highlight">node</span> to set the starting distribution center.';
+        } else if (!selectedEnd) {
+          routeStatus = 'Start: <span class="highlight">' + selectedStart + '</span> — click a destination node.';
+        } else {
+          routeStatus = 'Route: <span class="highlight">' + (visitOrder || []).join(' → ') + '</span>';
+          if (dijkstraResult && selectedEnd) {
+            routeStatus += ' — <span class="highlight">' + dijkstraResult.dist[selectedEnd] + 'h</span>';
+          }
+        }
+
+        mainContent.innerHTML = renderDemoLayout({
+          title: 'Route Planning',
+          description: "Dijkstra's Algorithm finds the shortest delivery path between warehouses and demand zones.",
+          controlsHtml: '<button class="btn btn-success" onclick="resetRoute()">Reset Route</button>',
+          visualHtml: '<div id="routeCanvasContainer" style="min-height:420px"></div>',
+          statusHtml: routeStatus,
+          infoKey: 'route',
+        });
+
         window.resetRoute = () => { selectedStart = null; selectedEnd = null; dijkstraResult = null; renderRouteUI(); };
         drawCanvas(visitOrder, pathEdges);
       }
@@ -1515,45 +1522,30 @@
       }
 
       function renderAccessUI(visitOrder, unreachable, step) {
-        mainContent.innerHTML = `
-          <div class="card">
-            <h2>\u{1F310} Regional Accessibility Analysis \u2014 BFS</h2>
-            <p class="text-muted mb-12">Identify isolated regions using <strong>Breadth-First Search (BFS)</strong>. Click a start node, then run BFS.</p>
-            <div class="flex mb-12">
-              <button class="btn btn-primary" onclick="runBFS()">\u25B6 Run BFS</button>
-              <button class="btn btn-success" onclick="resetAccess()">\u{1F504} Reset</button>
-            </div>
-            <div id="accessCanvasContainer" style="min-height:420px"></div>
-            <div class="info-panel">
-              ${!selectedStart
-                ? 'Click any <span class="highlight">node</span> to set the central distribution center.'
-                : !bfsResult
-                  ? `Start: <span class="highlight">${selectedStart}</span>. Click "Run BFS".`
-                  : `<span class="highlight">Reachable:</span> ${(visitOrder || bfsResult.order).length} regions &nbsp;|&nbsp; <span style="color:#EF5350">Unreachable:</span> ${(unreachable || bfsResult.unreachable).length} regions`}
-              ${bfsResult && bfsResult.unreachable.length > 0
-                ? `<br><span style="color:#EF5350">\u26A0 Isolated: ${bfsResult.unreachable.join(', ')}</span>`
-                : ''}
-              ${bfsResult && bfsResult.unreachable.length === 0
-                ? `<br><span class="highlight">\u2714 All regions accessible!</span>`
-                : ''}
-            </div>
-          </div>
-        `;
+        let accessStatus;
+        if (!selectedStart) {
+          accessStatus = 'Click any <span class="highlight">node</span> to set the central distribution center.';
+        } else if (!bfsResult) {
+          accessStatus = 'Start: <span class="highlight">' + selectedStart + '</span> — click "Run BFS".';
+        } else {
+          const reachableCount = (visitOrder || bfsResult.order).length;
+          const unreachableCount = (unreachable || bfsResult.unreachable).length;
+          accessStatus = '<span class="highlight">Reachable:</span> ' + reachableCount + ' &nbsp;|&nbsp; <span style="color:#EF5350">Unreachable:</span> ' + unreachableCount;
+          if (bfsResult.unreachable.length > 0) {
+            accessStatus += '<br><span style="color:#EF5350">Isolated: ' + bfsResult.unreachable.join(', ') + '</span>';
+          } else {
+            accessStatus += '<br><span class="highlight">All regions accessible</span>';
+          }
+        }
 
-        window.runBFS = () => {
-          if (!selectedStart) return;
-          bfsResult = bfs(graph, selectedStart);
-          bfsStep = 0;
-          if (animationTimer) clearInterval(animationTimer);
-          animationTimer = setInterval(() => {
-            bfsStep++;
-            renderAccessUI(bfsResult.order.slice(0, bfsStep), bfsResult.unreachable, bfsStep);
-            if (bfsStep >= bfsResult.order.length) clearInterval(animationTimer);
-          }, 350);
-        };
-
-        window.resetAccess = () => { selectedStart = null; bfsResult = null; renderAccessUI(); };
-        drawAccessCanvas(visitOrder, unreachable, step);
+        mainContent.innerHTML = renderDemoLayout({
+          title: 'Regional Accessibility',
+          description: 'BFS discovers which regions are reachable from a central hub and surfaces isolated zones.',
+          controlsHtml: '<button class="btn btn-primary" onclick="runBFS()">Run BFS</button> <button class="btn btn-success" onclick="resetAccess()">Reset</button>',
+          visualHtml: '<div id="accessCanvasContainer" style="min-height:420px"></div>',
+          statusHtml: accessStatus,
+          infoKey: 'access',
+        });
       }
 
       renderAccessUI();

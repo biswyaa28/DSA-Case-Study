@@ -119,3 +119,49 @@ test('shared demo layout renders a More Info panel for queue and severity', () =
   assert.match(layout, /class="demo-main/);
   assert.match(layout, /class="more-info-card/);
 });
+
+test('inventory, route, and accessibility tabs use the shared demo layout', () => {
+  const dashboard = loadDashboardSandbox();
+
+  const inventoryHtml = dashboard.renderDemoLayout({
+    title: 'Inventory Management',
+    description: 'Binary search demo',
+    controlsHtml: '',
+    visualHtml: '',
+    statusHtml: '',
+    infoKey: 'inventory',
+  });
+  assert.match(inventoryHtml, /class="demo-layout/);
+
+  const routeHtml = dashboard.renderDemoLayout({
+    title: 'Route Optimization',
+    description: 'Dijkstra demo',
+    controlsHtml: '',
+    visualHtml: '',
+    statusHtml: '',
+    infoKey: 'route',
+  });
+  assert.match(routeHtml, /class="demo-layout/);
+
+  const accessHtml = dashboard.renderDemoLayout({
+    title: 'Accessibility',
+    description: 'BFS demo',
+    controlsHtml: '',
+    visualHtml: '',
+    statusHtml: '',
+    infoKey: 'access',
+  });
+  assert.match(accessHtml, /class="demo-layout/);
+
+  const infoKeys = ['queue', 'severity', 'inventory', 'route', 'access'];
+  infoKeys.forEach(key => {
+    const info = dashboard.MORE_INFO_CONTENT[key];
+    assert.ok(info, `MORE_INFO_CONTENT missing key: ${key}`);
+    assert.ok(info.kicker, `kicker missing for ${key}`);
+    assert.ok(info.title, `title missing for ${key}`);
+    assert.ok(info.body, `body missing for ${key}`);
+    assert.ok(info.factLabel, `factLabel missing for ${key}`);
+    assert.ok(info.factValue, `factValue missing for ${key}`);
+    assert.ok(info.takeaway, `takeaway missing for ${key}`);
+  });
+});
