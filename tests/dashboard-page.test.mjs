@@ -96,3 +96,26 @@ test('overview render includes the presentation hero and metrics grid', () => {
   assert.match(html, /class="metric-grid"/);
   assert.match(html, /class="algorithm-pill-list"/);
 });
+
+test('shared demo layout renders a More Info panel for queue and severity', () => {
+  const dashboard = loadDashboardSandbox();
+  assert.equal(typeof dashboard.renderMoreInfoCard, 'function');
+  assert.equal(typeof dashboard.renderDemoLayout, 'function');
+
+  const queueInfo = dashboard.renderMoreInfoCard('queue');
+  assert.match(queueInfo, /More Info/);
+  assert.match(queueInfo, /FIFO/);
+
+  const layout = dashboard.renderDemoLayout({
+    title: 'Request Queue',
+    description: 'FIFO demo',
+    controlsHtml: '<button>Run</button>',
+    visualHtml: '<div>visual</div>',
+    statusHtml: '<div>status</div>',
+    infoKey: 'queue',
+  });
+
+  assert.match(layout, /class="demo-layout"/);
+  assert.match(layout, /class="demo-main/);
+  assert.match(layout, /class="more-info-card/);
+});

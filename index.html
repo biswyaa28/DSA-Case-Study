@@ -906,6 +906,44 @@
       ];
     }
 
+
+    function renderMoreInfoCard(infoKey) {
+      const info = MORE_INFO_CONTENT[infoKey];
+      return `
+        <aside class="more-info-card panel">
+          <p class="eyebrow" style="margin-bottom:8px">More Info</p>
+          <p class="info-kicker">${info.kicker}</p>
+          <h3>${info.title}</h3>
+          <p class="info-body">${info.body}</p>
+          <div class="info-fact">
+            <span>${info.factLabel}</span>
+            <strong>${info.factValue}</strong>
+          </div>
+          <div class="info-takeaway">${info.takeaway}</div>
+        </aside>
+      `;
+    }
+
+    function renderDemoLayout({ title, description, controlsHtml, visualHtml, statusHtml, infoKey }) {
+      return `
+        <section class="demo-layout">
+          <article class="demo-main panel">
+            <div class="demo-header">
+              <div>
+                <p class="eyebrow">Interactive Demo</p>
+                <h2>${title}</h2>
+                <p class="text-muted">${description}</p>
+              </div>
+              <div class="demo-controls">${controlsHtml}</div>
+            </div>
+            <div class="demo-visual">${visualHtml}</div>
+            <div class="status-card">${statusHtml}</div>
+          </article>
+          ${renderMoreInfoCard(infoKey)}
+        </section>
+      `;
+    }
+
     let activeTab = 'overview';
 
     function renderTabBar() {
@@ -1077,7 +1115,7 @@
       function renderQueueUI() {
         const items = queue.getAll();
         const queueHtml = items.length === 0
-          ? '<span class="text-muted" style="padding:12px">Queue is empty</span>'
+          ? '<div class="empty-state">No pending requests. Submit one to demonstrate FIFO processing.</div>'
           : items.map(r => `
               <div class="queue-item">
                 <div class="qi-title">${r.id} — ${r.district}</div>
@@ -1085,11 +1123,11 @@
               </div>
             `).join('');
 
-        mainContent.innerHTML = `
-          <div class="card">
-            <h2>📋 Relief Request Queue</h2>
-            <p class="text-muted mb-12">Emergency requests are processed FIFO (First-In-First-Out) using a Queue data structure.</p>
-            <div class="form-row">
+        mainContent.innerHTML = renderDemoLayout({
+          title: 'Relief Request Queue',
+          description: 'Emergency requests are processed in arrival order using a queue.',
+          controlsHtml: `
+            <div class="form-row" style="margin:0">
               <div class="form-group">
                 <label>District</label>
                 <select id="reqDistrict">
@@ -1103,17 +1141,22 @@
                   <option>Shelter</option><option>Rescue Equipment</option>
                 </select>
               </div>
-              <button class="btn btn-primary" onclick="enqueueRequest()">➕ Submit Request</button>
-              <button class="btn btn-danger" onclick="dequeueRequest()">📤 Process Next</button>
+              <button class="btn btn-primary" onclick="enqueueRequest()">Submit Request</button>
+              <button class="btn btn-danger" onclick="dequeueRequest()">Process Next</button>
             </div>
-            <div class="queue-visual" id="queueVisual">${queueHtml}</div>
-            <div class="info-panel">
-              Queue <span class="highlight">Front</span> → first to be processed &nbsp;|&nbsp;
-              Size: <span class="highlight" id="queueSize">${queue.size()}</span> &nbsp;|&nbsp;
-              Front: <span class="highlight" id="queueFront">${queue.isEmpty() ? '—' : queue.peek().id}</span>
+          `,
+          visualHtml: `
+            <div class="queue-summary-row">
+              <div class="summary-chip">Front: ${queue.isEmpty() ? 'None' : queue.peek().id}</div>
+              <div class="summary-chip">Size: ${queue.size()}</div>
             </div>
-          </div>
-        `;
+            <div class="queue-visual">${queueHtml}</div>
+          `,
+          statusHtml: queue.isEmpty()
+            ? '<div class="empty-state">No pending requests.</div>'
+            : `Next to process: <span class="highlight">${queue.peek().district}</span>`,
+          infoKey: 'queue',
+        });
 
         window.enqueueRequest = () => {
           requestCounter++;
@@ -1146,37 +1189,37 @@
           : [...regions].sort((a, b) => b.severity - a.severity);
         const maxSeverity = Math.max(...regions.map(r => r.severity));
 
-        mainContent.innerHTML = `
-          <div class="card">
-            <h2>🔢 Disaster Severity Ranking — Merge Sort</h2>
-            <p class="text-muted mb-12">Regions ranked by severity score using <strong>Merge Sort</strong> (O(n log n)).</p>
-            <div class="flex mb-12">
-              <button class="btn btn-primary" onclick="runMergeSort()">▶ Run Merge Sort</button>
-              <button class="btn btn-success" onclick="resetRegions()">🔄 Reset</button>
-            </div>
-            ${sorted ? `<div class="stepper mb-12">
-              ${Array.from({length: sortSteps.length}, (_, i) =>
-                `<span class="step${i === currentStep ? ' active' : ''}">${i === 0 ? 'Init' : 'M' + i}</span>`
-              ).join('')}
-              <span class="step${currentStep >= sortSteps.length - 1 ? ' active' : ''}">✓</span>
-            </div>` : ''}
-            <div class="bar-chart" id="barChart">
-              ${data.map(r => {
-                const pct = Math.max((r.severity / maxSeverity) * 100, 4);
-                const color = r.severity >= 80 ? '#EF5350' : r.severity >= 60 ? '#FFA726' : r.severity >= 40 ? '#66BB6A' : '#4a6a8a';
-                return `<div class="bar-container">
-                  <div class="bar" style="height:${pct}px;background:${color}"></div>
-                  <div class="bar-label">${r.name.split(' ')[0]}<br><strong>${r.severity}</strong></div>
-                </div>`;
-              }).join('')}
-            </div>
-            <div class="info-panel">
-              ${sorted
-                ? `✔ Sorted! Top priority: <span class="highlight">${sortSteps[sortSteps.length - 1][0].name}</span> (Severity: ${sortSteps[sortSteps.length - 1][0].severity})`
-                : 'Click "Run Merge Sort" to see the algorithm in action.'}
-            </div>
-          </div>
-        `;
+        const stepMarkup = sorted
+          ? Array.from({length: sortSteps.length}, (_, i) =>
+              `<span class="step${i === currentStep ? ' active' : ''}">${i === 0 ? 'Init' : 'M' + i}</span>`
+            ).join('') + `<span class="step${currentStep >= sortSteps.length - 1 ? ' active' : ''}">✓</span>`
+          : '';
+
+        const barMarkup = data.map(r => {
+          const pct = Math.max((r.severity / maxSeverity) * 100, 4);
+          const color = r.severity >= 80 ? '#EF5350' : r.severity >= 60 ? '#FFA726' : r.severity >= 40 ? '#66BB6A' : '#4a6a8a';
+          return `<div class="bar-container">
+            <div class="bar" style="height:${pct}px;background:${color}"></div>
+            <div class="bar-label">${r.name.split(' ')[0]}<br><strong>${r.severity}</strong></div>
+          </div>`;
+        }).join('');
+
+        mainContent.innerHTML = renderDemoLayout({
+          title: 'Disaster Severity Ranking',
+          description: 'Merge Sort ranks regions by severity so the highest-priority response areas rise to the top.',
+          controlsHtml: `
+            <button class="btn btn-primary" onclick="runMergeSort()">Run Merge Sort</button>
+            <button class="btn btn-success" onclick="resetRegions()">Reset</button>
+          `,
+          visualHtml: `
+            ${sorted ? `<div class="stepper mb-12">${stepMarkup}</div>` : ''}
+            <div class="bar-chart">${barMarkup}</div>
+          `,
+          statusHtml: sorted
+            ? `Top priority: <span class="highlight">${sortSteps[sortSteps.length - 1][0].name}</span>`
+            : 'Run the sort to animate how high-severity regions bubble into priority order.',
+          infoKey: 'severity',
+        });
 
         window.runMergeSort = () => {
           if (sorted) return;
