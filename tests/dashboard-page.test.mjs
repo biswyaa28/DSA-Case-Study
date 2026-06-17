@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+function loadDashboardSandbox() {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const script = html.match(/<script>([\s\S]*)<\/script>/)?.[1];
+
+  const tabBarNode = { innerHTML: '', appendChild() {} };
+  const mainContentNode = { innerHTML: '', appendChild() {} };
+
+  const sandbox = {
+    console,
+    setInterval: () => 0,
+    clearInterval: () => {},
+    setTimeout: () => 0,
+    clearTimeout: () => {},
+    Date,
+    Math,
+    document: {
+      getElementById(id) {
+        if (id === 'tabBar') return tabBarNode;
+        if (id === 'mainContent') return mainContentNode;
+        return { innerHTML: '', appendChild() {}, getContext() { return {}; } };
+      },
+      querySelectorAll() { return []; },
+      createElement() {
+        return {
+          className: '',
+          textContent: '',
+          dataset: {},
+          style: {},
+          addEventListener() {},
+          appendChild() {},
+          getContext() { return {}; },
+        };
+      },
+    },
+    window: {},
+  };
+
+  vm.createContext(sandbox);
+  vm.runInContext(`${script}\nthis.__dashboard = {
+    TABS,
+    SAMPLE_REGIONS,
+    INVENTORY_ITEMS,
+    SAMPLE_REQUESTS,
+    getOverviewMetrics: typeof getOverviewMetrics === 'function' ? getOverviewMetrics : undefined,
+    MORE_INFO_CONTENT: typeof MORE_INFO_CONTENT !== 'undefined' ? MORE_INFO_CONTENT : undefined,
+    renderMoreInfoCard: typeof renderMoreInfoCard === 'function' ? renderMoreInfoCard : undefined,
+    renderDemoLayout: typeof renderDemoLayout === 'function' ? renderDemoLayout : undefined,
+    getInventoryStatusMarkup: typeof getInventoryStatusMarkup === 'function' ? getInventoryStatusMarkup : undefined,
+    getRouteStatusMarkup: typeof getRouteStatusMarkup === 'function' ? getRouteStatusMarkup : undefined,
+    getAccessStatusMarkup: typeof getAccessStatusMarkup === 'function' ? getAccessStatusMarkup : undefined,
+  };`, sandbox);
+  return sandbox.__dashboard;
+}
+
+test('overview opens first and preserves the five algorithm demos', () => {
+  const dashboard = loadDashboardSandbox();
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(dashboard.TABS.map((tab) => tab.id))),
+    ['overview', 'queue', 'severity', 'inventory', 'route', 'access'],
+  );
+});
+
+test('overview metrics summarize the current sample data', () => {
+  const dashboard = loadDashboardSandbox();
+  assert.equal(typeof dashboard.getOverviewMetrics, 'function');
+  assert.deepEqual(JSON.parse(JSON.stringify(dashboard.getOverviewMetrics())), [
+    { label: 'Critical Regions', value: '4', tone: 'alert' },
+    { label: 'Supply Items', value: '15', tone: 'accent' },
+    { label: 'Open Requests', value: '5', tone: 'success' },
+    { label: 'Warehouses', value: '3', tone: 'info' },
+  ]);
+});
+
+test('more info metadata exists for every demo tab', () => {
+  const dashboard = loadDashboardSandbox();
+  assert.deepEqual(JSON.parse(JSON.stringify(Object.keys(dashboard.MORE_INFO_CONTENT))), [
+    'queue',
+    'severity',
+    'inventory',
+    'route',
+    'access',
+  ]);
+  assert.equal(dashboard.MORE_INFO_CONTENT.queue.kicker, 'FIFO');
+});

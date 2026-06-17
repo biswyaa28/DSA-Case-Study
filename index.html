@@ -553,15 +553,83 @@
     }
 
     const TABS = [
-      { id: 'dashboard', label: '📊 Dashboard' },
-      { id: 'queue', label: '📋 Request Queue' },
-      { id: 'severity', label: '🔢 Severity Ranking' },
-      { id: 'inventory', label: '🔍 Inventory Search' },
-      { id: 'route', label: '🗺️ Route Planning' },
-      { id: 'access', label: '🌐 Accessibility' },
+      { id: 'overview', label: 'Overview' },
+      { id: 'queue', label: 'Request Queue' },
+      { id: 'severity', label: 'Severity Ranking' },
+      { id: 'inventory', label: 'Inventory Search' },
+      { id: 'route', label: 'Route Planning' },
+      { id: 'access', label: 'Accessibility' },
     ];
 
-    let activeTab = 'dashboard';
+    const MORE_INFO_CONTENT = {
+      queue: {
+        kicker: 'FIFO',
+        title: 'Request Processing',
+        body: 'Queue keeps emergency requests in arrival order so the oldest request is processed first.',
+        factLabel: 'Core Operation',
+        factValue: 'O(1) enqueue / dequeue',
+        takeaway: 'Use this tab to explain fairness and order preservation during relief intake.',
+      },
+      severity: {
+        kicker: 'Merge Sort',
+        title: 'Priority Ordering',
+        body: 'Merge Sort ranks regions by severity so limited resources can be assigned to the highest-need locations first.',
+        factLabel: 'Time Complexity',
+        factValue: 'O(n log n)',
+        takeaway: 'Point out how the final ranking supports operational triage.',
+      },
+      inventory: {
+        kicker: 'Binary Search',
+        title: 'Fast Lookup',
+        body: 'Binary Search narrows the search range quickly, which makes supply lookup efficient in sorted inventory.',
+        factLabel: 'Time Complexity',
+        factValue: 'O(log n)',
+        takeaway: 'Call out the low, mid, and high pointers as the search window shrinks.',
+      },
+      route: {
+        kicker: 'Dijkstra',
+        title: 'Shortest Path',
+        body: 'Dijkstra finds the least-cost delivery route from a chosen hub to a destination region.',
+        factLabel: 'Operational Use',
+        factValue: 'Route optimization',
+        takeaway: 'Use the visited nodes to explain how shortest paths emerge step-by-step.',
+      },
+      access: {
+        kicker: 'BFS',
+        title: 'Connectivity Check',
+        body: 'BFS reveals which regions remain reachable from a selected hub and which ones are isolated.',
+        factLabel: 'Operational Use',
+        factValue: 'Access analysis',
+        takeaway: 'Use the isolated nodes to explain coverage gaps after infrastructure disruption.',
+      },
+    };
+
+    function getOverviewMetrics() {
+      return [
+        {
+          label: 'Critical Regions',
+          value: String(SAMPLE_REGIONS.filter((region) => region.severity >= 70).length),
+          tone: 'alert',
+        },
+        {
+          label: 'Supply Items',
+          value: String(INVENTORY_ITEMS.length),
+          tone: 'accent',
+        },
+        {
+          label: 'Open Requests',
+          value: String(SAMPLE_REQUESTS.length),
+          tone: 'success',
+        },
+        {
+          label: 'Warehouses',
+          value: '3',
+          tone: 'info',
+        },
+      ];
+    }
+
+    let activeTab = 'overview';
 
     function renderTabBar() {
       const container = document.getElementById('tabBar');
