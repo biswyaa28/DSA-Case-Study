@@ -87,3 +87,12 @@ test('more info metadata exists for every demo tab', () => {
   ]);
   assert.equal(dashboard.MORE_INFO_CONTENT.queue.kicker, 'FIFO');
 });
+
+test('overview render includes the presentation hero and metrics grid', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /function renderOverview\(\)/);
+  assert.match(html, /class="hero-panel/);
+  assert.match(html, /class="hero-grid"/);
+  assert.match(html, /class="metric-grid"/);
+  assert.match(html, /class="algorithm-pill-list"/);
+});

@@ -12,10 +12,13 @@
     }
 
     body {
-      background: #0f1923;
-      color: #e0e0e0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0;
       min-height: 100vh;
+      background:
+        radial-gradient(circle at top, rgba(255, 167, 38, 0.16), transparent 28%),
+        linear-gradient(180deg, #08111d 0%, #0c1523 48%, #0f1728 100%);
+      color: #e8edf5;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
     .header {
@@ -84,9 +87,9 @@
     }
 
     .main {
-      max-width: 1200px;
+      width: min(1240px, calc(100% - 32px));
       margin: 0 auto;
-      padding: 24px;
+      padding: 24px 0 40px;
     }
 
     .card {
@@ -334,6 +337,280 @@
       .form-row { flex-direction: column; }
       canvas { max-width: 100%; }
     }
+  
+    .panel {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(18, 28, 43, 0.94), rgba(11, 19, 31, 0.96));
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
+      padding: 24px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #8ea0bd;
+      margin-bottom: 8px;
+    }
+
+    .overview-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 18px;
+    }
+
+    .hero-panel h2 {
+      font-size: 32px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .hero-copy {
+      font-size: 15px;
+      color: #c5d2e5;
+      line-height: 1.65;
+      max-width: 540px;
+    }
+
+    .algorithm-pill-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .algorithm-pill {
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      font-weight: 600;
+      color: #c5d2e5;
+    }
+
+    .hero-side h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .overview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .overview-list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+    }
+
+    .overview-list-row strong {
+      color: #ffb347;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      padding: 20px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #91a5c4;
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      display: block;
+      font-size: 30px;
+      font-weight: 800;
+      color: #ffb347;
+    }
+
+    .metric-card--alert .metric-value { color: #ffb347; }
+    .metric-card--accent .metric-value { color: #ffb347; }
+    .metric-card--success .metric-value { color: #73d2a0; }
+    .metric-card--info .metric-value { color: #a8c6ff; }
+
+    .demo-layout {
+      display: grid;
+      grid-template-columns: 1fr 0.8fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .demo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .demo-header h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+
+    .demo-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .demo-visual {
+      min-height: 200px;
+    }
+
+    .status-card {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+      color: #c5d2e5;
+    }
+
+    .more-info-card {
+      padding: 24px;
+    }
+
+    .more-info-card .info-kicker {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #ffb347;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .more-info-card h3 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .more-info-card .info-body {
+      font-size: 14px;
+      color: #c5d2e5;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .info-fact {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 12px;
+    }
+
+    .info-fact span {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #8ea2c1;
+    }
+
+    .info-fact strong {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffb347;
+    }
+
+    .info-takeaway {
+      font-size: 13px;
+      color: #9fb1cc;
+      line-height: 1.6;
+      padding-left: 12px;
+      border-left: 3px solid #73d2a0;
+    }
+
+    .empty-state {
+      color: #9fb1cc;
+      font-size: 14px;
+    }
+
+    .queue-summary-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .summary-chip {
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      font-weight: 600;
+      color: #c5d2e5;
+    }
+
+    .search-shell {
+      margin-bottom: 12px;
+    }
+
+    .canvas-panel {
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .demo-layout {
+        grid-template-columns: 1fr;
+      }
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .tab-bar {
+        padding-bottom: 6px;
+      }
+      .demo-controls {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -660,8 +937,8 @@
       contentDiv.className = 'tab-content active';
 
       switch (activeTab) {
-        case 'dashboard':
-          contentDiv.innerHTML = renderDashboard();
+        case 'overview':
+          contentDiv.innerHTML = renderOverview();
           break;
         case 'queue':
           contentDiv.innerHTML = renderQueue();
@@ -737,6 +1014,61 @@
         </div>
       `;
     }
+
+    function renderOverview() {
+      const metrics = getOverviewMetrics();
+      const featuredRegions = SAMPLE_REGIONS
+        .filter((region) => region.severity >= 70)
+        .slice(0, 4)
+        .map((region) => `
+          <div class="overview-list-row">
+            <span>${region.name}</span>
+            <strong>${region.severity}</strong>
+          </div>
+        `)
+        .join('');
+
+      return `
+        <section class="overview-stack">
+          <div class="hero-grid">
+            <article class="hero-panel panel">
+              <p class="eyebrow">DSA Case Study Presentation</p>
+              <h2>Global Humanitarian Aid Distribution System</h2>
+              <p class="hero-copy">
+                Using core data structures and algorithms to coordinate relief requests,
+                prioritize affected regions, search inventory faster, optimize routes,
+                and identify isolated communities.
+              </p>
+              <div class="algorithm-pill-list">
+                <span class="algorithm-pill">Queue</span>
+                <span class="algorithm-pill">Merge Sort</span>
+                <span class="algorithm-pill">Binary Search</span>
+                <span class="algorithm-pill">Dijkstra</span>
+                <span class="algorithm-pill">BFS</span>
+              </div>
+            </article>
+            <aside class="hero-side panel">
+              <h3>Critical Regions</h3>
+              <div class="overview-list">${featuredRegions}</div>
+            </aside>
+          </div>
+
+          <section class="metric-grid">
+            ${metrics
+              .map(
+                (metric) => `
+                  <article class="metric-card metric-card--${metric.tone}">
+                    <span class="metric-label">${metric.label}</span>
+                    <strong class="metric-value">${metric.value}</strong>
+                  </article>
+                `,
+              )
+              .join('')}
+          </section>
+        </section>
+      `;
+    }
+
     function renderQueue() {
       const queue = new RequestQueue();
       SAMPLE_REQUESTS.forEach(r => queue.enqueue({...r}));
