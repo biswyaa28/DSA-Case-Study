@@ -74,12 +74,14 @@ Then open `http://localhost:8080` in your browser.
 
 ### Dashboard Tabs
 
-1. **Dashboard** — overview stats (regions, severity, supplies, requests)
-2. **Request Queue** — interactive FIFO queue with submit/process buttons
-3. **Severity Ranking** — Merge Sort visualized as animated bar chart
-4. **Inventory Search** — Binary Search with step-by-step highlighting
-5. **Route Planning** — Dijkstra on an interactive graph (click nodes)
-6. **Accessibility** — BFS flood-fill with reachable vs. unreachable regions
+1. **Overview** — presentation hero, key metrics, and algorithm quick links
+2. **Queue** — interactive FIFO queue with submit/process buttons
+3. **Severity** — Merge Sort visualized as animated bar chart
+4. **Inventory** — Binary Search with step-by-step highlighting
+5. **Routes** — Dijkstra on an interactive graph (click nodes)
+6. **Access** — BFS flood-fill with reachable vs. unreachable regions
+
+Each demo tab uses a two-panel layout: the interactive demo on the left and a "More Info" sidebar explaining the DSA concept.
 
 ---
 

@@ -12,10 +12,13 @@
     }
 
     body {
-      background: #0f1923;
-      color: #e0e0e0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0;
       min-height: 100vh;
+      background:
+        radial-gradient(circle at top, rgba(255, 167, 38, 0.16), transparent 28%),
+        linear-gradient(180deg, #08111d 0%, #0c1523 48%, #0f1728 100%);
+      color: #e8edf5;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
     .header {
@@ -84,9 +87,9 @@
     }
 
     .main {
-      max-width: 1200px;
+      width: min(1240px, calc(100% - 32px));
       margin: 0 auto;
-      padding: 24px;
+      padding: 24px 0 40px;
     }
 
     .card {
@@ -334,6 +337,280 @@
       .form-row { flex-direction: column; }
       canvas { max-width: 100%; }
     }
+  
+    .panel {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(18, 28, 43, 0.94), rgba(11, 19, 31, 0.96));
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
+      padding: 24px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #8ea0bd;
+      margin-bottom: 8px;
+    }
+
+    .overview-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 18px;
+    }
+
+    .hero-panel h2 {
+      font-size: 32px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .hero-copy {
+      font-size: 15px;
+      color: #c5d2e5;
+      line-height: 1.65;
+      max-width: 540px;
+    }
+
+    .algorithm-pill-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .algorithm-pill {
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      font-weight: 600;
+      color: #c5d2e5;
+    }
+
+    .hero-side h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .overview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .overview-list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+    }
+
+    .overview-list-row strong {
+      color: #ffb347;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      padding: 20px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #91a5c4;
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      display: block;
+      font-size: 30px;
+      font-weight: 800;
+      color: #ffb347;
+    }
+
+    .metric-card--alert .metric-value { color: #ffb347; }
+    .metric-card--accent .metric-value { color: #ffb347; }
+    .metric-card--success .metric-value { color: #73d2a0; }
+    .metric-card--info .metric-value { color: #a8c6ff; }
+
+    .demo-layout {
+      display: grid;
+      grid-template-columns: 1fr 0.8fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .demo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .demo-header h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+
+    .demo-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .demo-visual {
+      min-height: 200px;
+    }
+
+    .status-card {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+      color: #c5d2e5;
+    }
+
+    .more-info-card {
+      padding: 24px;
+    }
+
+    .more-info-card .info-kicker {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #ffb347;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .more-info-card h3 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .more-info-card .info-body {
+      font-size: 14px;
+      color: #c5d2e5;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .info-fact {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 12px;
+    }
+
+    .info-fact span {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #8ea2c1;
+    }
+
+    .info-fact strong {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffb347;
+    }
+
+    .info-takeaway {
+      font-size: 13px;
+      color: #9fb1cc;
+      line-height: 1.6;
+      padding-left: 12px;
+      border-left: 3px solid #73d2a0;
+    }
+
+    .empty-state {
+      color: #9fb1cc;
+      font-size: 14px;
+    }
+
+    .queue-summary-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .summary-chip {
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      font-weight: 600;
+      color: #c5d2e5;
+    }
+
+    .search-shell {
+      margin-bottom: 12px;
+    }
+
+    .canvas-panel {
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .demo-layout {
+        grid-template-columns: 1fr;
+      }
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .tab-bar {
+        padding-bottom: 6px;
+      }
+      .demo-controls {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -553,15 +830,121 @@
     }
 
     const TABS = [
-      { id: 'dashboard', label: '📊 Dashboard' },
-      { id: 'queue', label: '📋 Request Queue' },
-      { id: 'severity', label: '🔢 Severity Ranking' },
-      { id: 'inventory', label: '🔍 Inventory Search' },
-      { id: 'route', label: '🗺️ Route Planning' },
-      { id: 'access', label: '🌐 Accessibility' },
+      { id: 'overview', label: 'Overview' },
+      { id: 'queue', label: 'Request Queue' },
+      { id: 'severity', label: 'Severity Ranking' },
+      { id: 'inventory', label: 'Inventory Search' },
+      { id: 'route', label: 'Route Planning' },
+      { id: 'access', label: 'Accessibility' },
     ];
 
-    let activeTab = 'dashboard';
+    const MORE_INFO_CONTENT = {
+      queue: {
+        kicker: 'FIFO',
+        title: 'Request Processing',
+        body: 'Queue keeps emergency requests in arrival order so the oldest request is processed first.',
+        factLabel: 'Core Operation',
+        factValue: 'O(1) enqueue / dequeue',
+        takeaway: 'Use this tab to explain fairness and order preservation during relief intake.',
+      },
+      severity: {
+        kicker: 'Merge Sort',
+        title: 'Priority Ordering',
+        body: 'Merge Sort ranks regions by severity so limited resources can be assigned to the highest-need locations first.',
+        factLabel: 'Time Complexity',
+        factValue: 'O(n log n)',
+        takeaway: 'Point out how the final ranking supports operational triage.',
+      },
+      inventory: {
+        kicker: 'Binary Search',
+        title: 'Fast Lookup',
+        body: 'Binary Search narrows the search range quickly, which makes supply lookup efficient in sorted inventory.',
+        factLabel: 'Time Complexity',
+        factValue: 'O(log n)',
+        takeaway: 'Call out the low, mid, and high pointers as the search window shrinks.',
+      },
+      route: {
+        kicker: 'Dijkstra',
+        title: 'Shortest Path',
+        body: 'Dijkstra finds the least-cost delivery route from a chosen hub to a destination region.',
+        factLabel: 'Operational Use',
+        factValue: 'Route optimization',
+        takeaway: 'Use the visited nodes to explain how shortest paths emerge step-by-step.',
+      },
+      access: {
+        kicker: 'BFS',
+        title: 'Connectivity Check',
+        body: 'BFS reveals which regions remain reachable from a selected hub and which ones are isolated.',
+        factLabel: 'Operational Use',
+        factValue: 'Access analysis',
+        takeaway: 'Use the isolated nodes to explain coverage gaps after infrastructure disruption.',
+      },
+    };
+
+    function getOverviewMetrics() {
+      return [
+        {
+          label: 'Critical Regions',
+          value: String(SAMPLE_REGIONS.filter((region) => region.severity >= 70).length),
+          tone: 'alert',
+        },
+        {
+          label: 'Supply Items',
+          value: String(INVENTORY_ITEMS.length),
+          tone: 'accent',
+        },
+        {
+          label: 'Open Requests',
+          value: String(SAMPLE_REQUESTS.length),
+          tone: 'success',
+        },
+        {
+          label: 'Warehouses',
+          value: '3',
+          tone: 'info',
+        },
+      ];
+    }
+
+
+    function renderMoreInfoCard(infoKey) {
+      const info = MORE_INFO_CONTENT[infoKey];
+      return `
+        <aside class="more-info-card panel">
+          <p class="eyebrow" style="margin-bottom:8px">More Info</p>
+          <p class="info-kicker">${info.kicker}</p>
+          <h3>${info.title}</h3>
+          <p class="info-body">${info.body}</p>
+          <div class="info-fact">
+            <span>${info.factLabel}</span>
+            <strong>${info.factValue}</strong>
+          </div>
+          <div class="info-takeaway">${info.takeaway}</div>
+        </aside>
+      `;
+    }
+
+    function renderDemoLayout({ title, description, controlsHtml, visualHtml, statusHtml, infoKey }) {
+      return `
+        <section class="demo-layout">
+          <article class="demo-main panel">
+            <div class="demo-header">
+              <div>
+                <p class="eyebrow">Interactive Demo</p>
+                <h2>${title}</h2>
+                <p class="text-muted">${description}</p>
+              </div>
+              <div class="demo-controls">${controlsHtml}</div>
+            </div>
+            <div class="demo-visual">${visualHtml}</div>
+            <div class="status-card">${statusHtml}</div>
+          </article>
+          ${renderMoreInfoCard(infoKey)}
+        </section>
+      `;
+    }
+
+    let activeTab = 'overview';
 
     function renderTabBar() {
       const container = document.getElementById('tabBar');
@@ -592,8 +975,8 @@
       contentDiv.className = 'tab-content active';
 
       switch (activeTab) {
-        case 'dashboard':
-          contentDiv.innerHTML = renderDashboard();
+        case 'overview':
+          contentDiv.innerHTML = renderOverview();
           break;
         case 'queue':
           contentDiv.innerHTML = renderQueue();
@@ -669,6 +1052,61 @@
         </div>
       `;
     }
+
+    function renderOverview() {
+      const metrics = getOverviewMetrics();
+      const featuredRegions = SAMPLE_REGIONS
+        .filter((region) => region.severity >= 70)
+        .slice(0, 4)
+        .map((region) => `
+          <div class="overview-list-row">
+            <span>${region.name}</span>
+            <strong>${region.severity}</strong>
+          </div>
+        `)
+        .join('');
+
+      return `
+        <section class="overview-stack">
+          <div class="hero-grid">
+            <article class="hero-panel panel">
+              <p class="eyebrow">DSA Case Study Presentation</p>
+              <h2>Global Humanitarian Aid Distribution System</h2>
+              <p class="hero-copy">
+                Using core data structures and algorithms to coordinate relief requests,
+                prioritize affected regions, search inventory faster, optimize routes,
+                and identify isolated communities.
+              </p>
+              <div class="algorithm-pill-list">
+                <span class="algorithm-pill">Queue</span>
+                <span class="algorithm-pill">Merge Sort</span>
+                <span class="algorithm-pill">Binary Search</span>
+                <span class="algorithm-pill">Dijkstra</span>
+                <span class="algorithm-pill">BFS</span>
+              </div>
+            </article>
+            <aside class="hero-side panel">
+              <h3>Critical Regions</h3>
+              <div class="overview-list">${featuredRegions}</div>
+            </aside>
+          </div>
+
+          <section class="metric-grid">
+            ${metrics
+              .map(
+                (metric) => `
+                  <article class="metric-card metric-card--${metric.tone}">
+                    <span class="metric-label">${metric.label}</span>
+                    <strong class="metric-value">${metric.value}</strong>
+                  </article>
+                `,
+              )
+              .join('')}
+          </section>
+        </section>
+      `;
+    }
+
     function renderQueue() {
       const queue = new RequestQueue();
       SAMPLE_REQUESTS.forEach(r => queue.enqueue({...r}));
@@ -677,7 +1115,7 @@
       function renderQueueUI() {
         const items = queue.getAll();
         const queueHtml = items.length === 0
-          ? '<span class="text-muted" style="padding:12px">Queue is empty</span>'
+          ? '<div class="empty-state">No pending requests. Submit one to demonstrate FIFO processing.</div>'
           : items.map(r => `
               <div class="queue-item">
                 <div class="qi-title">${r.id} — ${r.district}</div>
@@ -685,11 +1123,11 @@
               </div>
             `).join('');
 
-        mainContent.innerHTML = `
-          <div class="card">
-            <h2>📋 Relief Request Queue</h2>
-            <p class="text-muted mb-12">Emergency requests are processed FIFO (First-In-First-Out) using a Queue data structure.</p>
-            <div class="form-row">
+        mainContent.innerHTML = renderDemoLayout({
+          title: 'Relief Request Queue',
+          description: 'Emergency requests are processed in arrival order using a queue.',
+          controlsHtml: `
+            <div class="form-row" style="margin:0">
               <div class="form-group">
                 <label>District</label>
                 <select id="reqDistrict">
@@ -703,17 +1141,22 @@
                   <option>Shelter</option><option>Rescue Equipment</option>
                 </select>
               </div>
-              <button class="btn btn-primary" onclick="enqueueRequest()">➕ Submit Request</button>
-              <button class="btn btn-danger" onclick="dequeueRequest()">📤 Process Next</button>
+              <button class="btn btn-primary" onclick="enqueueRequest()">Submit Request</button>
+              <button class="btn btn-danger" onclick="dequeueRequest()">Process Next</button>
             </div>
-            <div class="queue-visual" id="queueVisual">${queueHtml}</div>
-            <div class="info-panel">
-              Queue <span class="highlight">Front</span> → first to be processed &nbsp;|&nbsp;
-              Size: <span class="highlight" id="queueSize">${queue.size()}</span> &nbsp;|&nbsp;
-              Front: <span class="highlight" id="queueFront">${queue.isEmpty() ? '—' : queue.peek().id}</span>
+          `,
+          visualHtml: `
+            <div class="queue-summary-row">
+              <div class="summary-chip">Front: ${queue.isEmpty() ? 'None' : queue.peek().id}</div>
+              <div class="summary-chip">Size: ${queue.size()}</div>
             </div>
-          </div>
-        `;
+            <div class="queue-visual">${queueHtml}</div>
+          `,
+          statusHtml: queue.isEmpty()
+            ? '<div class="empty-state">No pending requests.</div>'
+            : `Next to process: <span class="highlight">${queue.peek().district}</span>`,
+          infoKey: 'queue',
+        });
 
         window.enqueueRequest = () => {
           requestCounter++;
@@ -746,37 +1189,37 @@
           : [...regions].sort((a, b) => b.severity - a.severity);
         const maxSeverity = Math.max(...regions.map(r => r.severity));
 
-        mainContent.innerHTML = `
-          <div class="card">
-            <h2>🔢 Disaster Severity Ranking — Merge Sort</h2>
-            <p class="text-muted mb-12">Regions ranked by severity score using <strong>Merge Sort</strong> (O(n log n)).</p>
-            <div class="flex mb-12">
-              <button class="btn btn-primary" onclick="runMergeSort()">▶ Run Merge Sort</button>
-              <button class="btn btn-success" onclick="resetRegions()">🔄 Reset</button>
-            </div>
-            ${sorted ? `<div class="stepper mb-12">
-              ${Array.from({length: sortSteps.length}, (_, i) =>
-                `<span class="step${i === currentStep ? ' active' : ''}">${i === 0 ? 'Init' : 'M' + i}</span>`
-              ).join('')}
-              <span class="step${currentStep >= sortSteps.length - 1 ? ' active' : ''}">✓</span>
-            </div>` : ''}
-            <div class="bar-chart" id="barChart">
-              ${data.map(r => {
-                const pct = Math.max((r.severity / maxSeverity) * 100, 4);
-                const color = r.severity >= 80 ? '#EF5350' : r.severity >= 60 ? '#FFA726' : r.severity >= 40 ? '#66BB6A' : '#4a6a8a';
-                return `<div class="bar-container">
-                  <div class="bar" style="height:${pct}px;background:${color}"></div>
-                  <div class="bar-label">${r.name.split(' ')[0]}<br><strong>${r.severity}</strong></div>
-                </div>`;
-              }).join('')}
-            </div>
-            <div class="info-panel">
-              ${sorted
-                ? `✔ Sorted! Top priority: <span class="highlight">${sortSteps[sortSteps.length - 1][0].name}</span> (Severity: ${sortSteps[sortSteps.length - 1][0].severity})`
-                : 'Click "Run Merge Sort" to see the algorithm in action.'}
-            </div>
-          </div>
-        `;
+        const stepMarkup = sorted
+          ? Array.from({length: sortSteps.length}, (_, i) =>
+              `<span class="step${i === currentStep ? ' active' : ''}">${i === 0 ? 'Init' : 'M' + i}</span>`
+            ).join('') + `<span class="step${currentStep >= sortSteps.length - 1 ? ' active' : ''}">✓</span>`
+          : '';
+
+        const barMarkup = data.map(r => {
+          const pct = Math.max((r.severity / maxSeverity) * 100, 4);
+          const color = r.severity >= 80 ? '#EF5350' : r.severity >= 60 ? '#FFA726' : r.severity >= 40 ? '#66BB6A' : '#4a6a8a';
+          return `<div class="bar-container">
+            <div class="bar" style="height:${pct}px;background:${color}"></div>
+            <div class="bar-label">${r.name.split(' ')[0]}<br><strong>${r.severity}</strong></div>
+          </div>`;
+        }).join('');
+
+        mainContent.innerHTML = renderDemoLayout({
+          title: 'Disaster Severity Ranking',
+          description: 'Merge Sort ranks regions by severity so the highest-priority response areas rise to the top.',
+          controlsHtml: `
+            <button class="btn btn-primary" onclick="runMergeSort()">Run Merge Sort</button>
+            <button class="btn btn-success" onclick="resetRegions()">Reset</button>
+          `,
+          visualHtml: `
+            ${sorted ? `<div class="stepper mb-12">${stepMarkup}</div>` : ''}
+            <div class="bar-chart">${barMarkup}</div>
+          `,
+          statusHtml: sorted
+            ? `Top priority: <span class="highlight">${sortSteps[sortSteps.length - 1][0].name}</span>`
+            : 'Run the sort to animate how high-severity regions bubble into priority order.',
+          infoKey: 'severity',
+        });
 
         window.runMergeSort = () => {
           if (sorted) return;
@@ -817,31 +1260,35 @@
           return `<div class="${cls}">${item.name}</div>`;
         }).join('');
 
-        mainContent.innerHTML = `
-          <div class="card">
-            <h2>🔍 Inventory Search — Binary Search</h2>
-            <p class="text-muted mb-12">Locate supplies in sorted inventory using <strong>Binary Search</strong> (O(log n)).</p>
-            <div class="form-row">
+        let statusText;
+        if (!searchSteps.length) {
+          statusText = 'Enter a supply name and click Search to begin.';
+        } else if (s && s.found) {
+          statusText = `Found <span class="highlight">${sortedItems[s.mid].name}</span> at index ${s.mid}`;
+        } else if (s && s.mid === -1) {
+          statusText = `Not found after ${searchSteps.length} step(s)`;
+        } else {
+          statusText = `Searching... step ${stepIndex + 1} of ${searchSteps.length}`;
+        }
+
+        mainContent.innerHTML = renderDemoLayout({
+          title: 'Inventory Search',
+          description: 'Binary Search narrows the sorted list each step so supplies are found in log(n) time.',
+          controlsHtml: `
+            <div class="form-row" style="margin:0">
               <div class="form-group" style="flex:1">
                 <label>Search Item</label>
                 <input type="text" id="searchInput" list="itemList" placeholder="e.g. Blankets" onkeydown="if(event.key==='Enter') window.searchItem()">
                 <datalist id="itemList">${sortedItems.map(i => `<option value="${i.name}">`).join('')}</datalist>
               </div>
-              <button class="btn btn-primary" onclick="window.searchItem()">🔎 Search</button>
-              <button class="btn btn-success" onclick="window.resetSearch()">🔄 Reset</button>
+              <button class="btn btn-primary" onclick="window.searchItem()">Search</button>
+              <button class="btn btn-success" onclick="window.resetSearch()">Reset</button>
             </div>
-            <div class="array-visual" id="arrayVisual">${cells}</div>
-            <div class="info-panel" id="searchInfo">
-              ${!searchSteps.length
-                ? 'Type an item name above and click Search. Low (dim), <span class="highlight">Mid (orange)</span>, High (dim).'
-                : s && s.found
-                  ? `✔ Found <span class="highlight">${sortedItems[s.mid].name}</span> at index ${s.mid} (Qty: ${sortedItems[s.mid].qty}, Location: ${sortedItems[s.mid].warehouse}) — ${stepIndex + 1} step(s)`
-                  : s && s.mid === -1
-                    ? `✖ Item not found in ${searchSteps.length} step(s)`
-                    : `Searching... Step ${stepIndex + 1} of ${searchSteps.length}`}
-            </div>
-          </div>
-        `;
+          `,
+          visualHtml: `<div class="array-visual" id="arrayVisual">${cells}</div>`,
+          statusHtml: statusText,
+          infoKey: 'inventory',
+        });
 
         window.searchItem = () => {
           const query = document.getElementById('searchInput').value.trim();
@@ -973,24 +1420,27 @@
       }
 
       function renderRouteUI(visitOrder, pathEdges) {
-        mainContent.innerHTML = `
-          <div class="card">
-            <h2>\u{1F5FA}\uFE0F Route Planning \u2014 Dijkstra's Algorithm</h2>
-            <p class="text-muted mb-12">Find shortest delivery routes between warehouses and disaster zones using <strong>Dijkstra's Algorithm</strong>.</p>
-            <div id="routeCanvasContainer" style="min-height:420px"></div>
-            <div class="info-panel">
-              ${!selectedStart
-                ? 'Click any <span class="highlight">node</span> to set it as the starting distribution center, then click a destination.'
-                : !selectedEnd
-                  ? 'Start: <span class="highlight">' + selectedStart + '</span> \u2014 Now click a destination node.'
-                  : 'Route: <span class="highlight">' + (visitOrder || []).join(' \u2192 ') + '</span>'}
-              ${dijkstraResult && selectedEnd ? '<br>Distance: <span class="highlight">' + dijkstraResult.dist[selectedEnd] + 'h</span>' : ''}
-            </div>
-            <div class="flex">
-              <button class="btn btn-success" onclick="resetRoute()">\u{1F504} Reset</button>
-            </div>
-          </div>
-        `;
+        let routeStatus;
+        if (!selectedStart) {
+          routeStatus = 'Click any <span class="highlight">node</span> to set the starting distribution center.';
+        } else if (!selectedEnd) {
+          routeStatus = 'Start: <span class="highlight">' + selectedStart + '</span> — click a destination node.';
+        } else {
+          routeStatus = 'Route: <span class="highlight">' + (visitOrder || []).join(' → ') + '</span>';
+          if (dijkstraResult && selectedEnd) {
+            routeStatus += ' — <span class="highlight">' + dijkstraResult.dist[selectedEnd] + 'h</span>';
+          }
+        }
+
+        mainContent.innerHTML = renderDemoLayout({
+          title: 'Route Planning',
+          description: "Dijkstra's Algorithm finds the shortest delivery path between warehouses and demand zones.",
+          controlsHtml: '<button class="btn btn-success" onclick="resetRoute()">Reset Route</button>',
+          visualHtml: '<div id="routeCanvasContainer" style="min-height:420px"></div>',
+          statusHtml: routeStatus,
+          infoKey: 'route',
+        });
+
         window.resetRoute = () => { selectedStart = null; selectedEnd = null; dijkstraResult = null; renderRouteUI(); };
         drawCanvas(visitOrder, pathEdges);
       }
@@ -1072,45 +1522,30 @@
       }
 
       function renderAccessUI(visitOrder, unreachable, step) {
-        mainContent.innerHTML = `
-          <div class="card">
-            <h2>\u{1F310} Regional Accessibility Analysis \u2014 BFS</h2>
-            <p class="text-muted mb-12">Identify isolated regions using <strong>Breadth-First Search (BFS)</strong>. Click a start node, then run BFS.</p>
-            <div class="flex mb-12">
-              <button class="btn btn-primary" onclick="runBFS()">\u25B6 Run BFS</button>
-              <button class="btn btn-success" onclick="resetAccess()">\u{1F504} Reset</button>
-            </div>
-            <div id="accessCanvasContainer" style="min-height:420px"></div>
-            <div class="info-panel">
-              ${!selectedStart
-                ? 'Click any <span class="highlight">node</span> to set the central distribution center.'
-                : !bfsResult
-                  ? `Start: <span class="highlight">${selectedStart}</span>. Click "Run BFS".`
-                  : `<span class="highlight">Reachable:</span> ${(visitOrder || bfsResult.order).length} regions &nbsp;|&nbsp; <span style="color:#EF5350">Unreachable:</span> ${(unreachable || bfsResult.unreachable).length} regions`}
-              ${bfsResult && bfsResult.unreachable.length > 0
-                ? `<br><span style="color:#EF5350">\u26A0 Isolated: ${bfsResult.unreachable.join(', ')}</span>`
-                : ''}
-              ${bfsResult && bfsResult.unreachable.length === 0
-                ? `<br><span class="highlight">\u2714 All regions accessible!</span>`
-                : ''}
-            </div>
-          </div>
-        `;
+        let accessStatus;
+        if (!selectedStart) {
+          accessStatus = 'Click any <span class="highlight">node</span> to set the central distribution center.';
+        } else if (!bfsResult) {
+          accessStatus = 'Start: <span class="highlight">' + selectedStart + '</span> — click "Run BFS".';
+        } else {
+          const reachableCount = (visitOrder || bfsResult.order).length;
+          const unreachableCount = (unreachable || bfsResult.unreachable).length;
+          accessStatus = '<span class="highlight">Reachable:</span> ' + reachableCount + ' &nbsp;|&nbsp; <span style="color:#EF5350">Unreachable:</span> ' + unreachableCount;
+          if (bfsResult.unreachable.length > 0) {
+            accessStatus += '<br><span style="color:#EF5350">Isolated: ' + bfsResult.unreachable.join(', ') + '</span>';
+          } else {
+            accessStatus += '<br><span class="highlight">All regions accessible</span>';
+          }
+        }
 
-        window.runBFS = () => {
-          if (!selectedStart) return;
-          bfsResult = bfs(graph, selectedStart);
-          bfsStep = 0;
-          if (animationTimer) clearInterval(animationTimer);
-          animationTimer = setInterval(() => {
-            bfsStep++;
-            renderAccessUI(bfsResult.order.slice(0, bfsStep), bfsResult.unreachable, bfsStep);
-            if (bfsStep >= bfsResult.order.length) clearInterval(animationTimer);
-          }, 350);
-        };
-
-        window.resetAccess = () => { selectedStart = null; bfsResult = null; renderAccessUI(); };
-        drawAccessCanvas(visitOrder, unreachable, step);
+        mainContent.innerHTML = renderDemoLayout({
+          title: 'Regional Accessibility',
+          description: 'BFS discovers which regions are reachable from a central hub and surfaces isolated zones.',
+          controlsHtml: '<button class="btn btn-primary" onclick="runBFS()">Run BFS</button> <button class="btn btn-success" onclick="resetAccess()">Reset</button>',
+          visualHtml: '<div id="accessCanvasContainer" style="min-height:420px"></div>',
+          statusHtml: accessStatus,
+          infoKey: 'access',
+        });
       }
 
       renderAccessUI();
