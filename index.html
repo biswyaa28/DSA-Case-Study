@@ -19,12 +19,14 @@
         linear-gradient(180deg, #08111d 0%, #0c1523 48%, #0f1728 100%);
       color: #e8edf5;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
     }
 
     .header {
       background: linear-gradient(180deg, rgba(12, 20, 35, 0.98), rgba(8, 14, 26, 0.98));
       border-bottom: 1px solid rgba(255, 167, 38, 0.25);
-      padding: 16px 32px;
+      padding: 18px 36px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -32,7 +34,7 @@
     }
 
     .header h1 {
-      font-size: 24px;
+      font-size: 28px;
       font-weight: 700;
       color: #ffffff;
     }
@@ -65,8 +67,8 @@
       background: none;
       border: none;
       color: #8ea0bd;
-      padding: 14px 22px;
-      font-size: 14px;
+      padding: 16px 26px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -86,9 +88,9 @@
     }
 
     .main {
-      width: min(1240px, calc(100% - 32px));
+      width: min(1400px, calc(100% - 32px));
       margin: 0 auto;
-      padding: 28px 0 48px;
+      padding: 32px 0 56px;
     }
 
     .card {
@@ -96,7 +98,7 @@
       border-radius: 24px;
       background: linear-gradient(180deg, rgba(18, 28, 43, 0.94), rgba(11, 19, 31, 0.96));
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
-      padding: 24px;
+      padding: 28px;
     }
 
     .btn {
@@ -192,14 +194,25 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 48px;
+      min-width: 92px;
       height: 48px;
+      padding: 0 12px;
       background: #1a2a3a;
       border: 2px solid #2a3a4a;
       border-radius: 6px;
       font-weight: 700;
-      font-size: 16px;
+      font-size: 13px;
+      text-align: center;
+      white-space: nowrap;
       transition: background 0.2s, border-color 0.2s;
+    }
+
+    .array-visual {
+      overflow-x: auto;
+      padding: 8px 0;
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
     }
 
     .bar-chart {
@@ -343,7 +356,7 @@
       border-radius: 24px;
       background: linear-gradient(180deg, rgba(18, 28, 43, 0.94), rgba(11, 19, 31, 0.96));
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
-      padding: 24px;
+      padding: 28px;
     }
 
     .eyebrow {
@@ -367,7 +380,7 @@
     }
 
     .hero-panel h2 {
-      font-size: 32px;
+      font-size: 38px;
       font-weight: 800;
       color: #ffffff;
       line-height: 1.15;
@@ -451,7 +464,7 @@
 
     .metric-value {
       display: block;
-      font-size: 30px;
+      font-size: 34px;
       font-weight: 800;
       color: #ffb347;
     }
@@ -477,7 +490,7 @@
     }
 
     .demo-header h2 {
-      font-size: 22px;
+      font-size: 26px;
       font-weight: 800;
       color: #ffffff;
       margin-top: 4px;
@@ -517,16 +530,16 @@
     }
 
     .more-info-card h3 {
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 800;
       color: #ffffff;
       margin-bottom: 12px;
     }
 
     .more-info-card .info-body {
-      font-size: 14px;
+      font-size: 15px;
       color: #c5d2e5;
-      line-height: 1.6;
+      line-height: 1.65;
       margin-bottom: 16px;
     }
 
@@ -1245,7 +1258,12 @@
           if (searchSteps.length > 1) {
             const timer = setInterval(() => {
               stepIndex++;
-              if (stepIndex >= searchSteps.length) { clearInterval(timer); renderInventoryUI(); return; }
+              if (stepIndex >= searchSteps.length) {
+                clearInterval(timer);
+                stepIndex = searchSteps.length - 1;
+                renderInventoryUI();
+                return;
+              }
               renderInventoryUI();
             }, 600);
           }
