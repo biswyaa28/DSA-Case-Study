@@ -19,6 +19,20 @@ A DSA case study implementing 5 core algorithms for disaster response logistics.
 | 4 | **Dijkstra's Algorithm** | Shortest route planning from Central Hub |
 | 5 | **BFS** | Accessibility analysis — identifying isolated regions |
 
+## Screenshots (Preview)
+
+| Overview | Queue (FIFO) |
+|:---:|:---:|
+| ![Overview](screenshots/overview.png) | ![Queue](screenshots/queue.png) |
+
+| Severity (Merge Sort) | Inventory (Binary Search) |
+|:---:|:---:|
+| ![Severity](screenshots/severity.png) | ![Inventory](screenshots/inventory.png) |
+
+| Routes (Dijkstra) | Access (BFS) |
+|:---:|:---:|
+| ![Routes](screenshots/routes.png) | ![Access](screenshots/access.png) |
+
 ## Project Structure
 
 ```

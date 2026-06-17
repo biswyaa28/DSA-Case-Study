@@ -6,6 +6,7 @@
 .DS_Store/
 ._*
 *.png
+!screenshots/*.png
 *.yml
 *.log
 .playwright-mcp/
