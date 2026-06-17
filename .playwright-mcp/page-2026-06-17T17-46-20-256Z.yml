@@ -1,0 +1,70 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - heading "🚀 Global Humanitarian Aid Distribution System" [level=1] [ref=e3]
+    - generic [ref=e4]: 🔴 LIVE
+  - generic [ref=e5]:
+    - button "Overview" [ref=e6] [cursor=pointer]
+    - button "Queue" [active] [ref=e7] [cursor=pointer]
+    - button "Severity" [ref=e8] [cursor=pointer]
+    - button "Inventory" [ref=e9] [cursor=pointer]
+    - button "Routes" [ref=e10] [cursor=pointer]
+    - button "Access" [ref=e11] [cursor=pointer]
+  - generic [ref=e53]:
+    - article [ref=e54]:
+      - generic [ref=e55]:
+        - generic [ref=e56]:
+          - paragraph [ref=e57]: Interactive Demo
+          - heading "Relief Request Queue" [level=2] [ref=e58]
+          - paragraph [ref=e59]: Emergency requests are processed in arrival order using a queue.
+        - generic [ref=e61]:
+          - generic [ref=e62]:
+            - generic [ref=e63]: District
+            - combobox [ref=e64]:
+              - option "Coastal City" [selected]
+              - option "River Valley"
+              - option "Mountain Town"
+              - option "Delta Region"
+              - option "Northern Plains"
+              - option "East County"
+              - option "West Hills"
+              - option "South Basin"
+          - generic [ref=e65]:
+            - generic [ref=e66]: Request Type
+            - combobox [ref=e67]:
+              - option "Food" [selected]
+              - option "Water"
+              - option "Medicine"
+              - option "Shelter"
+              - option "Rescue Equipment"
+          - button "Submit Request" [ref=e68] [cursor=pointer]
+          - button "Process Next" [ref=e69] [cursor=pointer]
+      - generic [ref=e70]:
+        - generic [ref=e71]:
+          - generic [ref=e72]: "Front: REQ-001"
+          - generic [ref=e73]: "Size: 5"
+        - generic [ref=e74]:
+          - generic [ref=e75]:
+            - generic [ref=e76]: REQ-001 — Coastal City
+            - generic [ref=e77]: Food • 08:12 AM
+          - generic [ref=e78]:
+            - generic [ref=e79]: REQ-002 — River Valley
+            - generic [ref=e80]: Medicine • 08:45 AM
+          - generic [ref=e81]:
+            - generic [ref=e82]: REQ-003 — Mountain Town
+            - generic [ref=e83]: Water • 09:03 AM
+          - generic [ref=e84]:
+            - generic [ref=e85]: REQ-004 — Delta Region
+            - generic [ref=e86]: Shelter • 09:30 AM
+          - generic [ref=e87]:
+            - generic [ref=e88]: REQ-005 — Northern Plains
+            - generic [ref=e89]: Rescue Equipment • 10:15 AM
+      - generic [ref=e90]: "Next to process: Coastal City"
+    - complementary [ref=e91]:
+      - paragraph [ref=e92]: More Info
+      - paragraph [ref=e93]: FIFO
+      - heading "Request Processing" [level=3] [ref=e94]
+      - paragraph [ref=e95]: Queue keeps emergency requests in arrival order so the oldest request is processed first.
+      - generic [ref=e96]:
+        - generic [ref=e97]: Core Operation
+        - strong [ref=e98]: O(1) enqueue / dequeue
+      - generic [ref=e99]: Use this tab to explain fairness and order preservation during relief intake.

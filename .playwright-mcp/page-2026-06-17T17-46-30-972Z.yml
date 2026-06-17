@@ -1,0 +1,56 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - heading "🚀 Global Humanitarian Aid Distribution System" [level=1] [ref=e3]
+    - generic [ref=e4]: 🔴 LIVE
+  - generic [ref=e5]:
+    - button "Overview" [ref=e6] [cursor=pointer]
+    - button "Queue" [ref=e7] [cursor=pointer]
+    - button "Severity" [active] [ref=e8] [cursor=pointer]
+    - button "Inventory" [ref=e9] [cursor=pointer]
+    - button "Routes" [ref=e10] [cursor=pointer]
+    - button "Access" [ref=e11] [cursor=pointer]
+  - generic [ref=e100]:
+    - article [ref=e101]:
+      - generic [ref=e102]:
+        - generic [ref=e103]:
+          - paragraph [ref=e104]: Interactive Demo
+          - heading "Disaster Severity Ranking" [level=2] [ref=e105]
+          - paragraph [ref=e106]: Merge Sort ranks regions by severity so the highest-priority response areas rise to the top.
+        - generic [ref=e107]:
+          - button "Run Merge Sort" [ref=e108] [cursor=pointer]
+          - button "Reset" [ref=e109] [cursor=pointer]
+      - generic [ref=e111]:
+        - generic [ref=e114]:
+          - text: Coastal
+          - strong [ref=e115]: "92"
+        - generic [ref=e118]:
+          - text: River
+          - strong [ref=e119]: "88"
+        - generic [ref=e122]:
+          - text: Mountain
+          - strong [ref=e123]: "76"
+        - generic [ref=e126]:
+          - text: Delta
+          - strong [ref=e127]: "71"
+        - generic [ref=e130]:
+          - text: Northern
+          - strong [ref=e131]: "63"
+        - generic [ref=e134]:
+          - text: East
+          - strong [ref=e135]: "55"
+        - generic [ref=e138]:
+          - text: West
+          - strong [ref=e139]: "42"
+        - generic [ref=e142]:
+          - text: South
+          - strong [ref=e143]: "34"
+      - generic [ref=e144]: Run the sort to animate how high-severity regions bubble into priority order.
+    - complementary [ref=e145]:
+      - paragraph [ref=e146]: More Info
+      - paragraph [ref=e147]: Merge Sort
+      - heading "Priority Ordering" [level=3] [ref=e148]
+      - paragraph [ref=e149]: Merge Sort ranks regions by severity so limited resources can be assigned to the highest-need locations first.
+      - generic [ref=e150]:
+        - generic [ref=e151]: Time Complexity
+        - strong [ref=e152]: O(n log n)
+      - generic [ref=e153]: Point out how the final ranking supports operational triage.

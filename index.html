@@ -22,12 +22,13 @@
     }
 
     .header {
-      background: linear-gradient(135deg, #1a2a3a 0%, #0d1b2a 100%);
-      border-bottom: 3px solid #FFA726;
+      background: linear-gradient(180deg, rgba(12, 20, 35, 0.98), rgba(8, 14, 26, 0.98));
+      border-bottom: 1px solid rgba(255, 167, 38, 0.25);
       padding: 16px 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      backdrop-filter: blur(12px);
     }
 
     .header h1 {
@@ -43,60 +44,59 @@
     .badge {
       background: #EF5350;
       color: #ffffff;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 6px 14px;
+      padding: 5px 14px;
       border-radius: 20px;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
+      letter-spacing: 0.08em;
     }
 
     .tab-bar {
-      background: #1a2a3a;
+      background: rgba(10, 18, 30, 0.85);
+      backdrop-filter: blur(8px);
       display: flex;
       overflow-x: auto;
-      border-bottom: 1px solid #2a3a4a;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
     }
 
     .tab-btn {
       background: none;
       border: none;
-      color: #8a9aa8;
-      padding: 14px 20px;
+      color: #8ea0bd;
+      padding: 14px 22px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      border-bottom: 3px solid transparent;
-      transition: color 0.2s, border-color 0.2s;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
     }
 
     .tab-btn:hover {
-      color: #e0e0e0;
+      color: #c5d2e5;
+      background: rgba(255, 255, 255, 0.03);
     }
 
     .tab-btn.active {
-      color: #e0e0e0;
+      color: #ffffff;
       border-bottom-color: #FFA726;
+      background: rgba(255, 167, 38, 0.06);
     }
 
     .main {
       width: min(1240px, calc(100% - 32px));
       margin: 0 auto;
-      padding: 24px 0 40px;
+      padding: 28px 0 48px;
     }
 
     .card {
-      background: #1a2a3a;
-      border: 1px solid #2a3a4a;
-      border-radius: 10px;
-      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(18, 28, 43, 0.94), rgba(11, 19, 31, 0.96));
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
+      padding: 24px;
     }
 
     .btn {
@@ -831,11 +831,11 @@
 
     const TABS = [
       { id: 'overview', label: 'Overview' },
-      { id: 'queue', label: 'Request Queue' },
-      { id: 'severity', label: 'Severity Ranking' },
-      { id: 'inventory', label: 'Inventory Search' },
-      { id: 'route', label: 'Route Planning' },
-      { id: 'access', label: 'Accessibility' },
+      { id: 'queue', label: 'Queue' },
+      { id: 'severity', label: 'Severity' },
+      { id: 'inventory', label: 'Inventory' },
+      { id: 'route', label: 'Routes' },
+      { id: 'access', label: 'Access' },
     ];
 
     const MORE_INFO_CONTENT = {
@@ -969,89 +969,34 @@
 
     function renderContent() {
       const container = document.getElementById('mainContent');
-      container.innerHTML = '';
-
-      const contentDiv = document.createElement('div');
-      contentDiv.className = 'tab-content active';
 
       switch (activeTab) {
         case 'overview':
-          contentDiv.innerHTML = renderOverview();
+          container.innerHTML = renderOverview();
           break;
         case 'queue':
-          contentDiv.innerHTML = renderQueue();
+          container.innerHTML = '';
+          renderQueue();
           break;
         case 'severity':
-          contentDiv.innerHTML = renderSeverity();
+          container.innerHTML = '';
+          renderSeverity();
           break;
         case 'inventory':
-          contentDiv.innerHTML = renderInventory();
+          container.innerHTML = '';
+          renderInventory();
           break;
         case 'route':
-          contentDiv.innerHTML = renderRoute();
+          container.innerHTML = '';
+          renderRoute();
           break;
         case 'access':
-          contentDiv.innerHTML = renderAccess();
+          container.innerHTML = '';
+          renderAccess();
           break;
       }
-
-      container.appendChild(contentDiv);
     }
 
-    function renderDashboard() {
-      const totalSeverity = SAMPLE_REGIONS.reduce((s, r) => s + r.severity, 0);
-      const avgSeverity = Math.round(totalSeverity / SAMPLE_REGIONS.length);
-      const criticalRegions = SAMPLE_REGIONS.filter(r => r.severity >= 70).length;
-      const totalSupplies = INVENTORY_ITEMS.reduce((s, i) => s + i.qty, 0);
-      const activeRequests = SAMPLE_REQUESTS.length;
-
-      return `
-        <div class="stats-grid mb-12">
-          <div class="stat-card">
-            <div class="value">${SAMPLE_REGIONS.length}</div>
-            <div class="label">Affected Regions</div>
-          </div>
-          <div class="stat-card">
-            <div class="value">${criticalRegions}</div>
-            <div class="label">Critical Regions</div>
-          </div>
-          <div class="stat-card">
-            <div class="value">${avgSeverity}</div>
-            <div class="label">Avg Severity Score</div>
-          </div>
-          <div class="stat-card">
-            <div class="value">${totalSupplies.toLocaleString()}</div>
-            <div class="label">Total Supplies</div>
-          </div>
-          <div class="stat-card">
-            <div class="value">${activeRequests}</div>
-            <div class="label">Active Requests</div>
-          </div>
-          <div class="stat-card">
-            <div class="value">3</div>
-            <div class="label">Warehouses</div>
-          </div>
-        </div>
-        <div class="card">
-          <h2>🚨 Critical Regions</h2>
-          ${SAMPLE_REGIONS.filter(r => r.severity >= 70).map(r => `
-            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #2a3a4a">
-              <span style="font-weight:600">${r.name}</span>
-              <span style="color:#EF5350;font-weight:600">Severity: ${r.severity}</span>
-            </div>
-          `).join('')}
-        </div>
-        <div class="card">
-          <h2>📋 Recent Requests</h2>
-          ${SAMPLE_REQUESTS.slice(0, 3).map(r => `
-            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #2a3a4a">
-              <span>${r.id} — ${r.district}</span>
-              <span style="color:#8a9aa8">${r.type} • ${r.timestamp}</span>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
 
     function renderOverview() {
       const metrics = getOverviewMetrics();
@@ -1333,11 +1278,12 @@
 
         graph.nodes.forEach(n => {
           graph.edges[n.name].forEach(e => {
+            const otherName = e.to || e.from;
             const from = graph.nodes.find(nd => nd.name === n.name);
-            const to = graph.nodes.find(nd => nd.name === e.to);
+            const to = graph.nodes.find(nd => nd.name === otherName);
             const isPath = pathEdges && pathEdges.some(p =>
-              (p.from === n.name && p.to === e.to) || (p.from === e.to && p.to === n.name));
-            const isVisited = visitOrder && visitOrder.includes(e.to);
+              (p.from === n.name && p.to === otherName) || (p.from === otherName && p.to === n.name));
+            const isVisited = visitOrder && visitOrder.includes(otherName);
 
             ctx.beginPath();
             ctx.moveTo(from.x, from.y);
@@ -1464,10 +1410,11 @@
 
         graph.nodes.forEach(n => {
           graph.edges[n.name].forEach(e => {
+            const otherName = e.to || e.from;
             const from = graph.nodes.find(nd => nd.name === n.name);
-            const to = graph.nodes.find(nd => nd.name === e.to);
+            const to = graph.nodes.find(nd => nd.name === otherName);
             const fromVis = visitOrder && visitOrder.includes(n.name);
-            const toVis = visitOrder && visitOrder.includes(e.to);
+            const toVis = visitOrder && visitOrder.includes(otherName);
 
             ctx.beginPath();
             ctx.moveTo(from.x, from.y);

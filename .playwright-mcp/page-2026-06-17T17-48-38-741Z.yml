@@ -1,0 +1,29 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - heading "🚀 Global Humanitarian Aid Distribution System" [level=1] [ref=e3]
+    - generic [ref=e4]: 🔴 LIVE
+  - generic [ref=e5]:
+    - button "Overview" [ref=e6] [cursor=pointer]
+    - button "Queue" [ref=e7] [cursor=pointer]
+    - button "Severity" [ref=e8] [cursor=pointer]
+    - button "Inventory" [ref=e9] [cursor=pointer]
+    - button "Routes" [active] [ref=e10] [cursor=pointer]
+    - button "Access" [ref=e11] [cursor=pointer]
+  - generic [ref=e53]:
+    - article [ref=e54]:
+      - generic [ref=e55]:
+        - generic [ref=e56]:
+          - paragraph [ref=e57]: Interactive Demo
+          - heading "Route Planning" [level=2] [ref=e58]
+          - paragraph [ref=e59]: Dijkstra's Algorithm finds the shortest delivery path between warehouses and demand zones.
+        - button "Reset Route" [ref=e61] [cursor=pointer]
+      - generic [ref=e65]: Click any node to set the starting distribution center.
+    - complementary [ref=e66]:
+      - paragraph [ref=e67]: More Info
+      - paragraph [ref=e68]: Dijkstra
+      - heading "Shortest Path" [level=3] [ref=e69]
+      - paragraph [ref=e70]: Dijkstra finds the least-cost delivery route from a chosen hub to a destination region.
+      - generic [ref=e71]:
+        - generic [ref=e72]: Operational Use
+        - strong [ref=e73]: Route optimization
+      - generic [ref=e74]: Use the visited nodes to explain how shortest paths emerge step-by-step.
