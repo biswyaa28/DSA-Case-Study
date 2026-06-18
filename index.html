@@ -2052,14 +2052,23 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
       drawMergeSortTree();
     }
 
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
     function resetMergeSortData() {
-      mergeSortState.regions = SAMPLE_REGIONS.map(r => ({...r}));
+      const shuffled = shuffleArray(SAMPLE_REGIONS.map(r => ({...r})));
+      mergeSortState.regions = shuffled.map(r => ({...r}));
       mergeSortState.steps = [];
       mergeSortState.currentStepIndex = 0;
       mergeSortState.isPlaying = false;
 
-      // Record steps
-      const arrCopy = SAMPLE_REGIONS.map(r => ({...r}));
+      // Record steps from the same shuffled order so sorting is visible
+      const arrCopy = shuffled.map(r => ({...r}));
       const stepsList = [];
       
       // Step tracker for mergeSort
@@ -2469,6 +2478,7 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
         this.hoveredNode = null;
         this.animationProgress = 0;
         this.particles = [];
+        this.lastDrawArgs = [];
 
         this.initDpi();
         this.setupCoordinates();
@@ -2527,7 +2537,7 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
           if (!this.edges[from]) this.edges[from] = [];
           if (!this.edges[to]) this.edges[to] = [];
           this.edges[from].push({ to, weight });
-          this.edges[to].push({ from, weight });
+          this.edges[to].push({ to: from, weight });
         };
 
         addEdgeInternal('Central Hub', 'East Depot', 4);
@@ -2558,14 +2568,14 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
 
           if (this.hoveredNode !== prevHover) {
             this.showTooltip(e, this.hoveredNode);
-            this.draw();
+            this.draw(...this.lastDrawArgs);
           }
         });
 
         this.canvas.addEventListener('mouseleave', () => {
           this.hoveredNode = null;
           this.hideTooltip();
-          this.draw();
+          this.draw(...this.lastDrawArgs);
         });
 
         this.canvas.addEventListener('click', (e) => {
@@ -2609,7 +2619,8 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
         if (tt) tt.style.display = 'none';
       }
 
-      draw(activePath = [], visitSequence = [], unreachableNodes = []) {
+      draw(activePath = [], visitSequence = [], unreachableNodes = [], distances = null) {
+        this.lastDrawArgs = [activePath, visitSequence, unreachableNodes, distances];
         this.updateNodeCoordinates();
         const ctx = this.ctx;
         ctx.clearRect(0, 0, this.width, this.height);
@@ -2650,7 +2661,7 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
               ctx.strokeStyle = 'rgba(102, 187, 106, 0.45)';
               ctx.lineWidth = 2;
             } else {
-              ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
               ctx.lineWidth = 1.5;
             }
 
@@ -2740,6 +2751,16 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
             ctx.textAlign = 'center';
             ctx.fillText('⚠️', n.x + 24, n.y - 12);
           }
+
+          // Distance label (Dijkstra)
+          if (distances && distances[n.name] !== undefined) {
+            const d = distances[n.name];
+            const dStr = d === Infinity ? '∞' : `${d}h`;
+            ctx.fillStyle = 'var(--color-text-muted)';
+            ctx.font = '10px var(--font-code)';
+            ctx.textAlign = 'center';
+            ctx.fillText(dStr, n.x, n.y + 24);
+          }
         });
 
         // Draw animated particles moving along highlighted paths
@@ -2784,8 +2805,8 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
     function renderRouteTab(container) {
       const controlHtml = `
         <div class="gap-12 flex-wrap align-center" style="margin:0;">
-          <button class="btn btn-success" onclick="stepDijkstraForward()">Step Next</button>
-          <button class="btn btn-danger" onclick="resetDijkstraUI()">Reset Pathfinder</button>
+          <button class="btn btn-primary" onclick="runDijkstraFindPath()">Find Path</button>
+          <button class="btn btn-danger" onclick="resetDijkstraUI()">Reset</button>
         </div>
       `;
 
@@ -2794,16 +2815,35 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
           <canvas id="dijkstraCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
           <div class="canvas-tooltip" id="routeTooltip"></div>
         </div>
+        <div id="dijkstraProgress" style="display:flex;gap:2px;margin-top:8px;height:6px;"></div>
       `;
 
       container.innerHTML = renderDemoLayout({
         title: 'Relief Logistics Pathfinder (Dijkstra)',
-        description: 'Interactive routing model. Sets start and destination nodes. Computes relaxation of road weights step-by-step.',
+        description: 'Interactive routing model. Click a start node, then a destination node, then press "Find Path" to compute the shortest route.',
         controlsHtml: controlHtml,
         visualHtml,
         statusHtml: 'Click any node to select the starting warehouse/hub.',
         infoKey: 'route'
       });
+
+      // Inject extra panels into sidebar
+      const sidebarWrapper = document.querySelector('#mainContent .sidebar-wrapper');
+      if (sidebarWrapper) {
+        const extraPanels = document.createElement('div');
+        extraPanels.style.cssText = 'display:flex;flex-direction:column;gap:16px;';
+        extraPanels.innerHTML = `
+          <aside class="panel" id="distanceTablePanel" style="display:none;">
+            <p class="eyebrow">Distance Table</p>
+            <div id="distanceTableContent" style="font-family:var(--font-code);font-size:10px;line-height:1.6;"></div>
+          </aside>
+          <aside class="panel" id="pqPanel" style="display:none;">
+            <p class="eyebrow">Priority Queue</p>
+            <div id="pqContent" style="font-family:var(--font-code);font-size:10px;line-height:1.6;"></div>
+          </aside>
+        `;
+        sidebarWrapper.appendChild(extraPanels);
+      }
 
       dijkstraGraphInstance = new VisualGraph('dijkstraCanvas', false);
       dijkstraGraphInstance.handleNodeClick = handleDijkstraNodeClick;
@@ -2816,14 +2856,22 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
 
       if (!dijkstraGraphInstance.selectedStart) {
         dijkstraGraphInstance.selectedStart = nodeName;
-        consolePanel.innerHTML = `Start warehouse set: <strong>${nodeName}</strong>. Select destination node to route.`;
+        consolePanel.innerHTML = `Start warehouse set: <strong>${nodeName}</strong>. Now click a destination node, then press "Find Path".`;
         dijkstraGraphInstance.draw();
       } else if (!dijkstraGraphInstance.selectedEnd && nodeName !== dijkstraGraphInstance.selectedStart) {
         dijkstraGraphInstance.selectedEnd = nodeName;
-        consolePanel.innerHTML = `Routing: <strong>${dijkstraGraphInstance.selectedStart}</strong> &rarr; <strong>${dijkstraGraphInstance.selectedEnd}</strong>. Relaxing edges...`;
-        
-        runDijkstraSimulation(dijkstraGraphInstance.selectedStart, dijkstraGraphInstance.selectedEnd);
+        consolePanel.innerHTML = `Route: <strong>${dijkstraGraphInstance.selectedStart}</strong> &rarr; <strong>${dijkstraGraphInstance.selectedEnd}</strong>. Press "Find Path" to compute the shortest route.`;
+        dijkstraGraphInstance.draw();
       }
+    }
+
+    window.runDijkstraFindPath = () => {
+      if (!dijkstraGraphInstance || !dijkstraGraphInstance.selectedStart || !dijkstraGraphInstance.selectedEnd) {
+        const consolePanel = document.getElementById('routeConsole');
+        if (consolePanel) consolePanel.innerHTML = 'Please select both a start node and a destination node first.';
+        return;
+      }
+      runDijkstraSimulation(dijkstraGraphInstance.selectedStart, dijkstraGraphInstance.selectedEnd);
     }
 
     function runDijkstraSimulation(start, end) {
@@ -2849,10 +2897,12 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
         if (visited.has(curr.node)) continue;
         visited.add(curr.node);
 
+        const oldDist = dist[curr.node];
         steps.push({
           current: curr.node,
           visited: [...visited],
-          log: `Dequeued <strong>${curr.node}</strong> with current min-distance ${dist[curr.node]}h.`,
+          pq: pq.map(x => ({...x})),
+          log: `Pick <strong>${curr.node}</strong> — it has the smallest known distance (${oldDist}h). Mark as processed.`,
           distances: {...dist},
           prev: {...prev}
         });
@@ -2860,7 +2910,11 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
         const adjs = dijkstraGraphInstance.edges[curr.node] || [];
         adjs.forEach(edge => {
           const alt = dist[curr.node] + edge.weight;
-          if (alt < dist[edge.to]) {
+          const oldAlt = dist[edge.to];
+          if (alt < oldAlt) {
+            const reason = oldAlt === Infinity
+              ? `no route known yet → set to ${alt}h`
+              : `${oldAlt}h > ${alt}h → update to shorter path`;
             dist[edge.to] = alt;
             prev[edge.to] = curr.node;
             pq.push({ node: edge.to, dist: alt });
@@ -2868,7 +2922,8 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
             steps.push({
               current: curr.node,
               visited: [...visited],
-              log: `Relaxing road: <strong>${curr.node} &rarr; ${edge.to}</strong>. Cost: ${dist[curr.node]} + ${edge.weight} = ${alt}h (shorter path found).`,
+              pq: pq.map(x => ({...x})),
+              log: `Relax <strong>${curr.node} → ${edge.to}</strong>: ${dist[curr.node]} + ${edge.weight} = <strong>${alt}h</strong> (${reason}).`,
               distances: {...dist},
               prev: {...prev}
             });
@@ -2884,24 +2939,86 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
     }
 
     function playDijkstraIntelliAnimation() {
-      if (window.activeAnimationFrame) cancelAnimationFrame(window.activeAnimationFrame);
-
-      const animateLoop = () => {
-        const step = dijkstraAnimationSteps[dijkstraStepIdx];
-        if (!step) return;
-
-        let activePath = [];
-        if (dijkstraStepIdx === dijkstraAnimationSteps.length - 1) {
-          activePath = buildShortestPath(computedDijkstraResult.prev, dijkstraGraphInstance.selectedStart, dijkstraGraphInstance.selectedEnd);
+      if (window.activeInterval) clearInterval(window.activeInterval);
+      dijkstraStepIdx = 0;
+      applyDijkstraStep();
+      window.activeInterval = setInterval(() => {
+        if (dijkstraStepIdx < dijkstraAnimationSteps.length - 1) {
+          dijkstraStepIdx++;
+          applyDijkstraStep();
+        } else {
+          clearInterval(window.activeInterval);
         }
+      }, 700);
+    }
 
-        dijkstraGraphInstance.draw(activePath, step.visited);
-
-        window.activeAnimationFrame = requestAnimationFrame(animateLoop);
-      };
-
-      animateLoop();
+    function applyDijkstraStep() {
+      const step = dijkstraAnimationSteps[dijkstraStepIdx];
+      if (!step) return;
+      let activePath = [];
+      if (dijkstraStepIdx === dijkstraAnimationSteps.length - 1) {
+        activePath = buildShortestPath(computedDijkstraResult.prev, dijkstraGraphInstance.selectedStart, dijkstraGraphInstance.selectedEnd);
+      }
+      dijkstraGraphInstance.draw(activePath, step.visited, [], step.distances);
       updateDijkstraConsole();
+      updateDijkstraPanels(step);
+      updateDijkstraProgress();
+    }
+
+    function updateDijkstraPanels(step) {
+      const distPanel = document.getElementById('distanceTablePanel');
+      const distContent = document.getElementById('distanceTableContent');
+      const pqPanel = document.getElementById('pqPanel');
+      const pqContent = document.getElementById('pqContent');
+      if (!distPanel || !pqPanel) return;
+
+      distPanel.style.display = 'block';
+      pqPanel.style.display = 'block';
+
+      // Distance table
+      const nodesList = dijkstraGraphInstance.nodes.map(n => n.name);
+      const minDist = Math.min(...Object.values(step.distances).filter(d => d < Infinity));
+      distContent.innerHTML = nodesList.map(name => {
+        const d = step.distances[name];
+        const dStr = d === Infinity ? '∞' : `${d}h`;
+        const isCurrent = name === step.current;
+        const isUpdated = d < Infinity && d === minDist && d > 0;
+        const style = isCurrent
+          ? 'color:var(--color-primary);font-weight:700;'
+          : d === Infinity
+            ? 'color:var(--color-text-muted);'
+            : 'color:var(--color-text-secondary);';
+        const arrow = isCurrent ? ' ◀' : '';
+        return `<div style="display:flex;justify-content:space-between;${style}"><span>${name}${arrow}</span><span>${dStr}</span></div>`;
+      }).join('');
+
+      // Priority queue
+      if (step.pq && step.pq.length > 0) {
+        pqContent.innerHTML = step.pq.map((item, i) => {
+          const isFirst = i === 0;
+          return `<div style="display:flex;justify-content:space-between;${isFirst ? 'color:var(--color-primary);font-weight:700;' : 'color:var(--color-text-secondary);'}"><span>${isFirst ? '→ ' : ''}${item.node}</span><span>${item.dist}h</span></div>`;
+        }).join('');
+      } else {
+        pqContent.innerHTML = '<div style="color:var(--color-text-muted);">(empty — algorithm complete)</div>';
+      }
+    }
+
+    function updateDijkstraProgress() {
+      const bar = document.getElementById('dijkstraProgress');
+      if (!bar || dijkstraAnimationSteps.length === 0) return;
+      const total = dijkstraAnimationSteps.length;
+      bar.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const seg = document.createElement('div');
+        seg.style.cssText = `flex:1;height:100%;border-radius:2px;cursor:pointer;transition:background 0.15s;background:${i <= dijkstraStepIdx ? 'var(--color-primary)' : 'rgba(255,255,255,0.08)'};`;
+        seg.title = `Step ${i + 1}`;
+        seg.addEventListener('click', () => {
+          if (window.activeInterval) clearInterval(window.activeInterval);
+          dijkstraStepIdx = i;
+          applyDijkstraStep();
+        });
+        bar.appendChild(seg);
+      }
     }
 
     function buildShortestPath(prev, start, end) {
@@ -2920,27 +3037,44 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
 
       const step = dijkstraAnimationSteps[dijkstraStepIdx];
       if (step) {
-        consolePanel.innerHTML = `Step <strong>${dijkstraStepIdx + 1}/${dijkstraAnimationSteps.length}</strong>: ${step.log}`;
+        consolePanel.innerHTML = `<strong style="color:var(--color-primary);">Step ${dijkstraStepIdx + 1}/${dijkstraAnimationSteps.length}</strong>: ${step.log}`;
       }
 
       if (dijkstraStepIdx === dijkstraAnimationSteps.length - 1 && computedDijkstraResult) {
         const path = buildShortestPath(computedDijkstraResult.prev, dijkstraGraphInstance.selectedStart, dijkstraGraphInstance.selectedEnd);
         const timeVal = computedDijkstraResult.dist[dijkstraGraphInstance.selectedEnd];
-        
-        consolePanel.innerHTML += `<br>🚩 Path computed: <strong style="color:var(--color-success);">${path.join(' &rarr; ')}</strong> (Total Time: <strong>${timeVal} hours</strong>).`;
+        const totalDist = computedDijkstraResult.dist;
+
+        // Path cost breakdown
+        let breakdownHtml = '';
+        if (path.length > 1) {
+          const segments = [];
+          for (let i = 0; i < path.length - 1; i++) {
+            const from = path[i];
+            const to = path[i + 1];
+            const edgeList = dijkstraGraphInstance.edges[from] || [];
+            const edge = edgeList.find(e => e.to === to);
+            const weight = edge ? edge.weight : '?';
+            segments.push(`${from} → ${to} (${weight}h)`);
+          }
+          breakdownHtml = segments.join(' &rarr; ');
+        }
+
+        consolePanel.innerHTML += `<br><br><strong style="color:var(--color-success);">🚩 Path computed:</strong><br><span style="font-size:12px;">${breakdownHtml}</span><br><strong>Total: ${timeVal} hours</strong>`;
         addActivityLog(`Routes: Computed path ${dijkstraGraphInstance.selectedStart} to ${dijkstraGraphInstance.selectedEnd} (${timeVal}h).`, 'success');
       }
     }
 
     window.stepDijkstraForward = () => {
+      if (window.activeInterval) clearInterval(window.activeInterval);
       if (dijkstraStepIdx < dijkstraAnimationSteps.length - 1) {
         dijkstraStepIdx++;
-        updateDijkstraConsole();
+        applyDijkstraStep();
       }
     };
 
     window.resetDijkstraUI = () => {
-      if (window.activeAnimationFrame) cancelAnimationFrame(window.activeAnimationFrame);
+      if (window.activeInterval) clearInterval(window.activeInterval);
       dijkstraAnimationSteps = [];
       dijkstraStepIdx = 0;
       computedDijkstraResult = null;
@@ -2951,6 +3085,12 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
       }
       const consolePanel = document.getElementById('routeConsole');
       if (consolePanel) consolePanel.innerHTML = 'Logistics Pathfinder Reset. Select start node.';
+      const distPanel = document.getElementById('distanceTablePanel');
+      const pqPanel = document.getElementById('pqPanel');
+      const progressBar = document.getElementById('dijkstraProgress');
+      if (distPanel) distPanel.style.display = 'none';
+      if (pqPanel) pqPanel.style.display = 'none';
+      if (progressBar) progressBar.innerHTML = '';
     };
 
 
@@ -2966,8 +3106,7 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
       const controlHtml = `
         <div class="gap-12 flex-wrap align-center" style="margin:0;">
           <button class="btn btn-primary" onclick="runBFSUI()">Run BFS Audit</button>
-          <button class="btn btn-success" onclick="stepBFSForward()">Step Next</button>
-          <button class="btn btn-danger" onclick="resetAccessUI()">Reset Audit</button>
+          <button class="btn btn-danger" onclick="resetAccessUI()">Reset</button>
         </div>
       `;
 
@@ -2976,16 +3115,35 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
           <canvas id="accessCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
           <div class="canvas-tooltip" id="accessTooltip"></div>
         </div>
+        <div id="bfsProgress" style="display:flex;gap:2px;margin-top:8px;height:6px;"></div>
       `;
 
       container.innerHTML = renderDemoLayout({
         title: 'Accessibility & Coverage Audit (BFS)',
-        description: 'Verify network connections. Surface remote/isolated coordinates (cut-off points) resulting from collapsed roads.',
+        description: 'Verify network connections. Click a start node, then run BFS to discover reachable regions and identify isolated cut-off zones.',
         controlsHtml: controlHtml,
         visualHtml,
-        statusHtml: 'Select a central hub node, then click \'Run BFS Audit\' to scan network integrity.',
+        statusHtml: 'Click any node to set the distribution center, then press "Run BFS Audit".',
         infoKey: 'access'
       });
+
+      // Inject sidebar panels
+      const sidebarWrapper = document.querySelector('#mainContent .sidebar-wrapper');
+      if (sidebarWrapper) {
+        const extraPanels = document.createElement('div');
+        extraPanels.style.cssText = 'display:flex;flex-direction:column;gap:16px;';
+        extraPanels.innerHTML = `
+          <aside class="panel" id="bfsQueuePanel" style="display:none;">
+            <p class="eyebrow">BFS Queue</p>
+            <div id="bfsQueueContent" style="font-family:var(--font-code);font-size:10px;line-height:1.6;"></div>
+          </aside>
+          <aside class="panel" id="bfsReachPanel" style="display:none;">
+            <p class="eyebrow">Reachability</p>
+            <div id="bfsReachContent" style="font-family:var(--font-code);font-size:10px;line-height:1.6;"></div>
+          </aside>
+        `;
+        sidebarWrapper.appendChild(extraPanels);
+      }
 
       accessGraphInstance = new VisualGraph('accessCanvas', true);
       accessGraphInstance.handleNodeClick = handleAccessNodeClick;
@@ -2997,7 +3155,7 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
       if (!consolePanel) return;
 
       accessGraphInstance.selectedStart = nodeName;
-      consolePanel.innerHTML = `Distribution center set to: <strong>${nodeName}</strong>. Click 'Run BFS Audit' to begin tree sweep.`;
+      consolePanel.innerHTML = `Distribution center set to: <strong>${nodeName}</strong>. Click "Run BFS Audit" to scan network integrity.`;
       accessGraphInstance.draw();
     }
 
@@ -3005,7 +3163,7 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
       const startNode = accessGraphInstance ? accessGraphInstance.selectedStart : null;
       const consolePanel = document.getElementById('accessConsole');
       if (!startNode) {
-        if (consolePanel) consolePanel.innerHTML = '<span style="color:var(--color-danger);">Error: Select a starting distribution node first by clicking on the map nodes.</span>';
+        if (consolePanel) consolePanel.innerHTML = '<span style="color:var(--color-danger);">Error: Select a starting distribution node first by clicking on the map.</span>';
         return;
       }
 
@@ -3013,13 +3171,15 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
       const visitedSet = new Set();
       const queue = [startNode];
       const steps = [];
-      
+      const allNodeNames = accessGraphInstance.nodes.map(n => n.name);
+
       visitedSet.add(startNode);
 
       steps.push({
+        current: null,
         queue: [...queue],
         visited: [...visitedSet],
-        log: `BFS initialized at starting point <strong>${startNode}</strong>. Queue: [${queue.join(', ')}].`,
+        log: `<strong>Initialize</strong>: Start at ${startNode}. Add to queue — it will be the first node processed. Queue: [${queue.join(', ')}]`
       });
 
       while (queue.length > 0) {
@@ -3037,84 +3197,130 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
           }
         });
 
-        const enqueueMsg = nextToEnqueue.length > 0 
-          ? ` Enqueued unvisited adjacent neighbors: [${nextToEnqueue.join(', ')}].` 
-          : ' No new neighbors to enqueue.';
-
         steps.push({
           current: curr,
           queue: [...queue],
           visited: [...visitedSet],
-          log: `Dequeued <strong>${curr}</strong> from front of queue. ${enqueueMsg} Queue State: [${queue.join(', ')}].`
+          log: `<strong>Visit</strong> ${curr}: mark as processed. ${nextToEnqueue.length > 0 ? `Discovered neighbors [${nextToEnqueue.join(', ')}] — add to queue (back).` : 'No unvisited neighbors.'} Queue now: [${queue.join(', ')}]`
         });
       }
 
       // Identify isolated nodes
-      const allNodeNames = accessGraphInstance.nodes.map(n => n.name);
       const unreachable = allNodeNames.filter(n => !visitedSet.has(n));
 
       steps.push({
+        current: null,
         queue: [],
         visited: [...visitedSet],
         unreachable,
-        log: `BFS sweep finished. Reachable Nodes: <strong>${visited.length}/${allNodeNames.length}</strong>. Isolated Nodes: <strong>${unreachable.length}</strong>.`
+        log: `<strong>Complete</strong>: ${visitedSet.size}/${allNodeNames.length} nodes reachable. ${unreachable.length > 0 ? `${unreachable.length} isolated node(s): [${unreachable.join(', ')}] — flagged in red.` : 'All regions connected. No isolation.'}`
       });
 
       bfsAnimationSteps = steps;
       bfsStepIdx = 0;
       finalUnreachableNodes = unreachable;
 
-      playBFSAnimationLoop();
+      playBFSAnimation();
     };
 
-    function playBFSAnimationLoop() {
-      if (window.activeAnimationFrame) cancelAnimationFrame(window.activeAnimationFrame);
-
-      const animateLoop = () => {
-        const step = bfsAnimationSteps[bfsStepIdx];
-        if (!step) return;
-
-        // On last step, show unreachable nodes in red
-        const showUnreachable = bfsStepIdx === bfsAnimationSteps.length - 1 ? finalUnreachableNodes : [];
-
-        accessGraphInstance.draw([], step.visited, showUnreachable);
-
-        window.activeAnimationFrame = requestAnimationFrame(animateLoop);
-      };
-
-      animateLoop();
-      updateBFSConsole();
+    function playBFSAnimation() {
+      if (window.activeInterval) clearInterval(window.activeInterval);
+      bfsStepIdx = 0;
+      applyBFSStep();
+      window.activeInterval = setInterval(() => {
+        if (bfsStepIdx < bfsAnimationSteps.length - 1) {
+          bfsStepIdx++;
+          applyBFSStep();
+        } else {
+          clearInterval(window.activeInterval);
+        }
+      }, 800);
     }
 
-    function updateBFSConsole() {
-      const consolePanel = document.getElementById('accessConsole');
-      if (!consolePanel) return;
-
+    function applyBFSStep() {
       const step = bfsAnimationSteps[bfsStepIdx];
-      if (step) {
-        consolePanel.innerHTML = `Step <strong>${bfsStepIdx + 1}/${bfsAnimationSteps.length}</strong>: ${step.log}`;
+      if (!step) return;
+
+      const showUnreachable = bfsStepIdx === bfsAnimationSteps.length - 1 ? finalUnreachableNodes : [];
+      accessGraphInstance.draw([], step.visited, showUnreachable);
+      updateBFSConsole(step);
+      updateBFSPanels(step);
+      updateBFSProgress();
+    }
+
+    function updateBFSPanels(step) {
+      const queuePanel = document.getElementById('bfsQueuePanel');
+      const queueContent = document.getElementById('bfsQueueContent');
+      const reachPanel = document.getElementById('bfsReachPanel');
+      const reachContent = document.getElementById('bfsReachContent');
+      if (!queuePanel || !reachPanel) return;
+
+      queuePanel.style.display = 'block';
+      reachPanel.style.display = 'block';
+
+      // Queue panel
+      if (step.queue && step.queue.length > 0) {
+        queueContent.innerHTML = step.queue.map((name, i) => {
+          const isFront = i === 0;
+          return `<div style="display:flex;justify-content:space-between;${isFront ? 'color:var(--color-primary);font-weight:700;' : 'color:var(--color-text-secondary);'}"><span>${isFront ? '→ ' : ''}${name}</span><span>#${i + 1}</span></div>`;
+        }).join('');
+      } else {
+        queueContent.innerHTML = '<div style="color:var(--color-text-muted);">(queue empty — algorithm complete)</div>';
       }
+
+      // Reachability panel
+      const allNames = accessGraphInstance.nodes.map(n => n.name);
+      reachContent.innerHTML = allNames.map(name => {
+        const isReachable = step.visited && step.visited.includes(name);
+        const isCurrent = name === step.current;
+        const icon = isReachable ? '✅' : '⛔';
+        const style = isCurrent
+          ? 'color:var(--color-primary);font-weight:700;'
+          : isReachable
+            ? 'color:var(--color-success);'
+            : 'color:var(--color-danger);';
+        const suffix = isCurrent ? ' ◀ processing' : isReachable ? '' : ' (isolated)';
+        return `<div style="display:flex;justify-content:space-between;${style}"><span>${icon} ${name}</span><span>${suffix}</span></div>`;
+      }).join('');
+    }
+
+    function updateBFSProgress() {
+      const bar = document.getElementById('bfsProgress');
+      if (!bar || bfsAnimationSteps.length === 0) return;
+      const total = bfsAnimationSteps.length;
+      bar.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const seg = document.createElement('div');
+        seg.style.cssText = `flex:1;height:100%;border-radius:2px;cursor:pointer;transition:background 0.15s;background:${i <= bfsStepIdx ? 'var(--color-primary)' : 'rgba(255,255,255,0.08)'};`;
+        seg.title = `Step ${i + 1}`;
+        seg.addEventListener('click', () => {
+          if (window.activeInterval) clearInterval(window.activeInterval);
+          bfsStepIdx = i;
+          applyBFSStep();
+        });
+        bar.appendChild(seg);
+      }
+    }
+
+    function updateBFSConsole(step) {
+      const consolePanel = document.getElementById('accessConsole');
+      if (!consolePanel || !step) return;
+
+      consolePanel.innerHTML = `<strong style="color:var(--color-primary);">Step ${bfsStepIdx + 1}/${bfsAnimationSteps.length}</strong>: ${step.log}`;
 
       if (bfsStepIdx === bfsAnimationSteps.length - 1) {
         if (finalUnreachableNodes.length > 0) {
-          consolePanel.innerHTML += `<br>🚨 <strong style="color:var(--color-danger);">Warning: Isolated coordinates detected!</strong> The following zones cannot be reached: [${finalUnreachableNodes.join(', ')}]. Immediate alternative helicopter logistics required.`;
+          consolePanel.innerHTML += `<br><br>🚨 <strong style="color:var(--color-danger);">⚠️ Isolated coordinates detected!</strong> ${finalUnreachableNodes.join(', ')} cannot be reached. Helicopter logistics required.`;
           addActivityLog(`Access Audit: Detected ${finalUnreachableNodes.length} isolated regions from ${accessGraphInstance.selectedStart}.`, 'warning');
         } else {
-          consolePanel.innerHTML += `<br>✅ <strong>Audit verified.</strong> Full network accessibility achieved. Zero isolated communities detected.`;
+          consolePanel.innerHTML += `<br><br>✅ <strong>Full connectivity.</strong> Zero isolated communities.`;
           addActivityLog(`Access Audit: Verified 100% connectivity from ${accessGraphInstance.selectedStart}.`, 'success');
         }
       }
     }
 
-    window.stepBFSForward = () => {
-      if (bfsStepIdx < bfsAnimationSteps.length - 1) {
-        bfsStepIdx++;
-        updateBFSConsole();
-      }
-    };
-
     window.resetAccessUI = () => {
-      if (window.activeAnimationFrame) cancelAnimationFrame(window.activeAnimationFrame);
+      if (window.activeInterval) clearInterval(window.activeInterval);
       bfsAnimationSteps = [];
       bfsStepIdx = 0;
       finalUnreachableNodes = [];
@@ -3123,7 +3329,13 @@ void mergeSort(std::vector<Region>& arr, int l, int r) {
         accessGraphInstance.draw();
       }
       const consolePanel = document.getElementById('accessConsole');
-      if (consolePanel) consolePanel.innerHTML = 'Integrity Audit logs cleared. Click node to set distribution center.';
+      if (consolePanel) consolePanel.innerHTML = 'Integrity Audit cleared. Click a node to set distribution center.';
+      const queuePanel = document.getElementById('bfsQueuePanel');
+      const reachPanel = document.getElementById('bfsReachPanel');
+      const progressBar = document.getElementById('bfsProgress');
+      if (queuePanel) queuePanel.style.display = 'none';
+      if (reachPanel) reachPanel.style.display = 'none';
+      if (progressBar) progressBar.innerHTML = '';
     };
 
 
